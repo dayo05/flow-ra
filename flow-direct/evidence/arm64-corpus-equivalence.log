@@ -1,0 +1,2 @@
+PASS training: 1000 ARM64 direct function bodies match the measured binaries without relocations
+PASS holdout: 1000 ARM64 direct function bodies match the measured binaries without relocations

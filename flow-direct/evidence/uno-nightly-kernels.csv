@@ -1,0 +1,8 @@
+board,kernel,cycle_reduction_pct,size_reduction_pct,greedy_cycles,direct_cycles,greedy_code_bytes,direct_code_bytes,greedy_spill_stores,direct_spill_stores,greedy_spill_reloads,direct_spill_reloads,greedy_spill_store_instructions,direct_spill_store_instructions,greedy_spill_reload_instructions,direct_spill_reload_instructions,greedy_stack_highwater_bytes,direct_stack_highwater_bytes,greedy_frame_address_adjustments,direct_frame_address_adjustments
+Uno R3,matrix,15.545808966861596,29.817873782295635,8208,6932,4722,3314,125,76,164,100,250,152,328,200,140,90,370,24
+Uno R3,sobel,2.6831785345717285,2.143950995405819,1938,1886,1306,1278,12,3,13,3,24,6,26,6,38,28,2,2
+Uno R3,polar32,4.371584699453557,3.3898305084745783,366,350,472,456,14,11,14,11,15,11,15,11,32,29,2,2
+Uno R3,polar64,6.108597285067874,5.160142348754448,884,830,1124,1066,74,64,82,69,75,64,83,69,72,69,2,2
+Uno R3,wht8,3.649635036496346,4.129793510324486,548,528,678,650,27,25,27,26,54,50,54,52,58,56,2,2
+Uno R3,wht16,12.971404890178206,14.220779220779223,2413,2100,3080,2642,109,100,110,102,218,200,220,204,132,122,272,212
+Uno R3,wht32,6.762749445676275,9.28454396504642,7216,6728,10986,9966,305,290,307,293,610,580,614,586,278,254,208,288

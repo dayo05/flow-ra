@@ -1,0 +1,204 @@
+{
+  "board": "Arduino Uno R3",
+  "chip": "ATmega328P",
+  "clock_hz": 16000000,
+  "source": "physical USB UART",
+  "variants": {
+    "matrix_greedy": {
+      "hex_sha256": "f72458bc455c0dae3aa1292069e6e75720a460e886ef096a0ec8d78e7d966e6f",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=8208/8208/8208 highwater=140",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        8208,
+        8208,
+        8208
+      ],
+      "stack_highwater_bytes_excluding_return": 140
+    },
+    "matrix_direct": {
+      "hex_sha256": "cc01db785ac906b91c1b3aaa4daab16e28a8bb65e9b51e62c391cc7ea91a5ed3",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=6932/6932/6932 highwater=90",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        6932,
+        6932,
+        6932
+      ],
+      "stack_highwater_bytes_excluding_return": 90
+    },
+    "sobel_greedy": {
+      "hex_sha256": "031a1af0973331e2ef072d640dd5c671b1c33e06ae2e3d6e1741133f554aaeff",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=1938/1938/1938 highwater=38",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        1938,
+        1938,
+        1938
+      ],
+      "stack_highwater_bytes_excluding_return": 38
+    },
+    "sobel_direct": {
+      "hex_sha256": "c804ee1b64d9c5c8e94af32a1d9ff809375df02d5f120dd783fe5925b70c5d9d",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=1886/1886/1886 highwater=28",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        1886,
+        1886,
+        1886
+      ],
+      "stack_highwater_bytes_excluding_return": 28
+    },
+    "polar32_greedy": {
+      "hex_sha256": "b04e7edd445ac7547480c599ce18b401d0476ff8155da3029a57f7192110173a",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=366/366/366 highwater=32",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        366,
+        366,
+        366
+      ],
+      "stack_highwater_bytes_excluding_return": 32
+    },
+    "polar32_direct": {
+      "hex_sha256": "bc9f97a0e5a453e5c6f898c9f1e9540d19ba87ce8f01095ac63a8be636a43c8b",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=350/350/350 highwater=29",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        350,
+        350,
+        350
+      ],
+      "stack_highwater_bytes_excluding_return": 29
+    },
+    "polar64_greedy": {
+      "hex_sha256": "de78ace5ff6ec064aa7f6d56c58cd42af4c71f751200d1fdbd55aba577ac405c",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=884/884/884 highwater=72",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        884,
+        884,
+        884
+      ],
+      "stack_highwater_bytes_excluding_return": 72
+    },
+    "polar64_direct": {
+      "hex_sha256": "ade7855dc98040efaa1576e3965ea056aed3b96f4b6514c3138d1847d09c232c",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=830/830/830 highwater=69",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        830,
+        830,
+        830
+      ],
+      "stack_highwater_bytes_excluding_return": 69
+    },
+    "wht8_greedy": {
+      "hex_sha256": "fdf29ee141f70b233b7cca6c2df47026e0afb358b71ce27d1f3b1800eaa0f74d",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=548/548/548 highwater=58",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        548,
+        548,
+        548
+      ],
+      "stack_highwater_bytes_excluding_return": 58
+    },
+    "wht8_direct": {
+      "hex_sha256": "892d3b33ddbcfb4d1105e3b63def56e97c3e3eb9a5022d654b43f27f3bf00815",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=528/528/528 highwater=56",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        528,
+        528,
+        528
+      ],
+      "stack_highwater_bytes_excluding_return": 56
+    },
+    "wht16_greedy": {
+      "hex_sha256": "cfb531350bc28f5014428c6ddd93bd4667b8b94c5b695a215af1014df75ca6bb",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=2413/2413/2413 highwater=132",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        2413,
+        2413,
+        2413
+      ],
+      "stack_highwater_bytes_excluding_return": 132
+    },
+    "wht16_direct": {
+      "hex_sha256": "935674b026d1319b890b2dac48a16ba3d4d3a145354333ebe2d8dbbde9979a9f",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=2100/2100/2100 highwater=122",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        2100,
+        2100,
+        2100
+      ],
+      "stack_highwater_bytes_excluding_return": 122
+    },
+    "wht32_greedy": {
+      "hex_sha256": "b4053f59652f4fdf6f589c9b0635184f7c1cf6fd64bbc933f4d5710073c9e1b5",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=7216/7216/7216 highwater=278",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        7216,
+        7216,
+        7216
+      ],
+      "stack_highwater_bytes_excluding_return": 278
+    },
+    "wht32_direct": {
+      "hex_sha256": "f74899d23d217f2e920fb3a6078c623ae1e54141001bbf50c740195bd738f1ad",
+      "uart": "PASS natural cases=128 abi=95 guards=ok trials=33 empty=8 cycles=6728/6728/6728 highwater=254",
+      "cases": 128,
+      "abi_checks": 95,
+      "trials": 33,
+      "empty_ticks": 8,
+      "cycles_min_median_max": [
+        6728,
+        6728,
+        6728
+      ],
+      "stack_highwater_bytes_excluding_return": 254
+    }
+  }
+}

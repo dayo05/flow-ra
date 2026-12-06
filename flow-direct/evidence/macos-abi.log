@@ -1,0 +1,5 @@
+Fresh seven-kernel run: PASS 1792 correctness and guard checks
+Binary-matched native training/timing: PASS 1000 functions and 384000 output/guard/ABI calls
+Binary-matched native training/verify: PASS 1000 functions and 384000 output/guard/ABI calls
+Binary-matched native holdout/timing: PASS 1000 functions and 384000 output/guard/ABI calls
+Binary-matched native holdout/verify: PASS 1000 functions and 384000 output/guard/ABI calls

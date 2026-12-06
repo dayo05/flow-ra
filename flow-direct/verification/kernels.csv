@@ -1,0 +1,6 @@
+source,target,elf_sha256,reference
+example/seven.c,amd64,a325403e492388e724a9d095e8125e878e3317a48e9101000d1cb7d5564f9f0f,validated nightly object
+example/uno_kernels.c,uno,900c74a3d920fe855813d7a6a03320194f5e2650ae65b6593b013bedc2763d29,Nightly AVR-specific Flow with slot reuse
+example/seven.c,cortex-m33,895bcb4ce04cde42c0dd56b136edc92df9781f346407b42aeb54f031f687f948,validated nightly object
+example/seven.c,apple-m1,534cd90f01ae1b48bb61069202f26a2062c43a2d6fd23d0ea26ce71b2fd17b32,validated nightly object
+example/seven.c,esp32c6,eed2efa510132719f00f60a62177b69c7288f5e5d60b3d523df30e8051dd8088,ESP32-C6 silicon paired cycle validation

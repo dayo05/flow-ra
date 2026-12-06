@@ -1,0 +1,21 @@
+{
+  "llvm_revision": "63b30c97f6082ebf34b31bdd81bb50df7672b67b",
+  "frozen_replay": "PASS: 5 kernel modules and 2000 AMD64 objects match the recorded hashes",
+  "uno": {
+    "post_allocation_mir_functions": 9,
+    "post_allocation_mir_sha256": "931a876c738bcfbbad3a1c6731c95ae8f487ec0b61453ba231cf05d2b4b1e168",
+    "fixture_object_sha256": "900c74a3d920fe855813d7a6a03320194f5e2650ae65b6593b013bedc2763d29",
+    "generic_flow_fallback_object_sha256": "9e4c827b6eaabf87b574f4fbf38706ce174bf4e50967dcbef834bb994aa2a043",
+    "board": "Arduino Uno R3",
+    "firmware_count": 14,
+    "uart_and_cycle_ranges_match": true,
+    "warm_full_compile_ms": [
+      2549.463,
+      2576.912,
+      2588.748,
+      2562.578,
+      2544.314
+    ],
+    "warm_full_compile_median_ms": 2562.578
+  }
+}
