@@ -51,9 +51,11 @@ def build_plugin(prefix, *, snapshot=False, avr=False):
     include = prefix / "include"
     config = include / "llvm/Config/llvm-config.h"
     abi = include / "llvm/Config/abi-breaking.h"
+    # A release build of the same revision reports "24.0.0" without the git
+    # suffix, and the packaged nightly SDKs are release builds.
     if not config.is_file() or not abi.is_file() or not re.search(
-            r'^#define LLVM_VERSION_STRING "24\.0\.0git(?:[-+][^"]*)?"', config.read_text(), re.M):
-        raise SystemExit("LLVM 24.0.0git C++ development headers are required.")
+            r'^#define LLVM_VERSION_STRING "24\.0\.0(?:git)?(?:[-+][^"]*)?"', config.read_text(), re.M):
+        raise SystemExit("LLVM 24 development headers are required.")
     compiler = shutil.which(os.environ.get("CXX", "c++"))
     if not compiler:
         raise SystemExit("Set CXX to a C++17 host compiler.")
@@ -70,8 +72,8 @@ def build_plugin(prefix, *, snapshot=False, avr=False):
         return plugin
     for tool in host_tools:
         version = subprocess.check_output([tool, "--version"], text=True)
-        if not re.search(r"\bversion 24\.0\.0git\b", version):
-            raise SystemExit(f"{tool} and the development headers must be LLVM 24.0.0git.")
+        if not re.search(r"\bversion 24\.0\.0(?:git)?\b", version):
+            raise SystemExit(f"{tool} and the development headers must be LLVM 24.")
     link = ["-dynamiclib", "-Wl,-undefined,dynamic_lookup"] if sys.platform == "darwin" else ["-shared"]
     cache.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=cache) as tmp:

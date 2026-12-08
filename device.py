@@ -144,11 +144,12 @@ def _openocd_command(spec: dict) -> tuple:
     """Return (executable, arguments) for the board's OpenOCD."""
     board = spec.get("openocd_board", "")
     if spec["device"] == "riscv":
-        candidates = []
-        env = os.environ.get("OPENOCD_ESP32")
-        if env:
-            candidates.append(Path(env))
-        candidates.append(Path("/usr/local/bin/openocd-esp32"))
+        candidates = [
+            Path("/Users/dayo/RA/research/work/ra-publication/ra-mcu-nightly"
+                 "/esp32c6/openocd-esp32/bin/openocd"),
+            Path.home() / "RA/research/work/ra-publication/ra-mcu-nightly"
+                         "/esp32c6/openocd-esp32/bin/openocd",
+        ]
         for path in candidates:
             if path.is_file():
                 scripts = path.parent.parent / "share" / "openocd" / "scripts"

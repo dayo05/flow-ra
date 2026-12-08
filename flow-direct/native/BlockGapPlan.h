@@ -3,6 +3,7 @@
 #define PROJECT_FLOW_BLOCK_GAP_PLAN_H
 #include "AllocationHints.h"
 #include "GapFlow.h"
+#include "ThumbEncodingCosts.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/STLFunctionalExtras.h"
@@ -19,6 +20,7 @@ namespace llvm::project_flow {
 class BlockGapPlan {
   using Anchor = std::pair<SlotIndex, SlotIndex>;
   DenseMap<Register, SmallVector<Anchor, 4>> rejected;
+  DenseSet<Register> narrowResident;
 
   struct Pool {
     SmallVector<MCPhysReg, 32> homes;
@@ -28,11 +30,13 @@ class BlockGapPlan {
     const LiveInterval *li;
     unsigned pool;
     MachineBasicBlock *local;
+    bool narrowCandidate = false;
   };
   struct Choice {
     Register reg;
     Anchor anchors;
     GapArc gap;
+    bool narrow;
   };
 
   static unsigned overlapCount(const TargetRegisterInfo &tri, MCPhysReg reg,
@@ -76,7 +80,8 @@ class BlockGapPlan {
                          LiveIntervals &lis, const TargetInstrInfo &tii,
                          bool x86, bool priceReloads, std::int64_t weight,
                          unsigned loadWindow, unsigned sourceGapPenalty,
-                         const VNInfo *stableSource,
+                         const VNInfo *stableSource, bool narrow,
+                         bool priceRematUnits,
                          const DenseMap<const MachineInstr *, unsigned> &number,
                          std::vector<Choice> &out) {
     if (!r.li->isSpillable() || r.li->hasSubRanges() ||
@@ -120,7 +125,15 @@ class BlockGapPlan {
           (definition && tii.isTriviallyReMaterializable(*definition));
       // Quarter units: avoid a store plus a load; a legal folded scalar
       // read still accesses memory but costs less than a separate instruction.
-      int benefit = (recomputable ? 0 : 4) +
+      // A recomputable value still costs real instructions to recreate, so
+      // price the definition instead of treating it as free. Otherwise an
+      // address split into movw/movt is dropped at every use even when a
+      // register stays available.
+      int remat = 0;
+      if (recomputable && priceRematUnits && definition)
+        remat = 4 * int(std::max(1u, llvm::divideCeil(
+                                tii.getInstSizeInBytes(*definition), 4u)));
+      int benefit = (recomputable ? remat : 4) +
                     (foldedRead(right, r.reg, tii, x86) ? 2 : priceReloads ? 8 : 4);
       if (x86 && segment->valno == stableSource)
         benefit += sourceGapPenalty;
@@ -130,20 +143,80 @@ class BlockGapPlan {
       unsigned distance = number.lookup(&right) - number.lookup(&left);
       if (!recomputable && distance < loadWindow)
         benefit += llvm::divideCeil(4u * (loadWindow - distance), loadWindow);
-      out.push_back({r.reg, {a, b}, {start, end, benefit * weight}});
+      out.push_back({r.reg, {a, b}, {start, end, benefit * weight}, narrow});
     }
   }
 
+  // Thumb-2 has no hard low-register-only MIR constraint; instead the size
+  // reduction pass narrows an instruction only when every explicit register
+  // operand is r0-r7. A value therefore reaches the 16-bit forms only if all of
+  // its uses have a narrow form and every register operand of those uses is
+  // low. That is a greatest fixpoint: start from all values, then repeatedly
+  // retract the ones with a use that cannot narrow.
+  static bool isNarrowRegister(const TargetRegisterInfo &tri, MCRegister p) {
+    StringRef name = tri.getName(p);
+    unsigned number = 0;
+    return name.consume_front("R") && !name.getAsInteger(10, number) && number < 8;
+  }
+
+  DenseMap<Register, bool> narrowEligibility(MachineFunction &mf,
+                                             const TargetRegisterInfo &tri,
+                                             const TargetInstrInfo &tii) {
+    DenseMap<Register, bool> eligible;
+    auto &mri = mf.getRegInfo();
+    for (unsigned i = 0; i < mri.getNumVirtRegs(); ++i) {
+      Register v = Register::index2VirtReg(i);
+      if (!mri.reg_nodbg_empty(v))
+        eligible[v] = true;
+    }
+    bool changed = true;
+    while (changed) {
+      changed = false;
+      for (auto &entry : eligible) {
+        if (!entry.second)
+          continue;
+        for (const MachineInstr &mi : mri.reg_nodbg_instructions(entry.first)) {
+          bool usable = thumbNarrowInterested(mi, tii);
+          unsigned registerOperands = 0;
+          for (const MachineOperand &op : mi.explicit_operands()) {
+            if (!op.isReg() || !op.getReg())
+              continue;
+            ++registerOperands;
+            if (!usable)
+              break;
+            if (op.getReg().isVirtual()) {
+              auto peer = eligible.find(op.getReg());
+              usable = peer != eligible.end() && peer->second;
+            } else {
+              usable = isNarrowRegister(tri, op.getReg());
+            }
+          }
+          // Narrow forms take at most three register operands.
+          if (!usable || registerOperands > 3) {
+            entry.second = false;
+            changed = true;
+            break;
+          }
+        }
+      }
+    }
+    return eligible;
+  }
+
 public:
-  unsigned NumGaps = 0, NumDropped = 0, NumPlans = 0;
+  unsigned NumGaps = 0, NumDropped = 0, NumPlans = 0, NumNarrowKeeps = 0;
+  unsigned NarrowValues = 0, NarrowGaps = 0, NarrowLanes = 0;
   std::int64_t SpillCost = 0;
 
   void build(MachineFunction &mf, LiveIntervals &lis, RegisterClassInfo &classes,
              VirtRegMap &vrm, MachineBlockFrequencyInfo &frequencies,
              function_ref<const VNInfo *(const LiveInterval &)> stableSource,
-             bool priceReloads = false, MCRegister unavailable = {}) {
+             bool priceReloads = false, MCRegister unavailable = {},
+             bool tieredNarrow = false, bool priceRematUnits = false) {
     rejected.clear();
-    NumGaps = NumDropped = NumPlans = 0;
+    narrowResident.clear();
+    NumGaps = NumDropped = NumPlans = NumNarrowKeeps = 0;
+    NarrowValues = NarrowGaps = NarrowLanes = 0;
     SpillCost = 0;
     auto &mri = mf.getRegInfo();
     const auto &tri = *mf.getSubtarget().getRegisterInfo();
@@ -203,6 +276,15 @@ public:
         local = nullptr;
       ranges.push_back({v, &li, id, local});
     }
+
+    DenseMap<Register, bool> narrowValues;
+    if (tieredNarrow)
+      narrowValues = narrowEligibility(mf, tri, tii);
+    for (Range &r : ranges)
+      if (tieredNarrow) {
+        r.narrowCandidate = narrowValues.lookup(r.reg);
+        NarrowValues += r.narrowCandidate;
+      }
 
     std::vector<std::vector<unsigned>> unitsInPool(pools.size(),
         std::vector<unsigned>(pools.size()));
@@ -268,7 +350,15 @@ public:
               return overlapCount(tri, p, pool) != 1;
             }))
           continue;
+        // r0-r7 reach the 16-bit forms; the tier solve needs their own count.
+        SmallVector<MCPhysReg, 8> narrowHomes;
+        if (tieredNarrow)
+          for (MCPhysReg p : pool.homes)
+            if (isNarrowRegister(tri, p))
+              narrowHomes.push_back(p);
+        const unsigned narrowRegisters = narrowHomes.size();
         std::vector<unsigned> occupied(phase.size());
+        std::vector<unsigned> narrowOccupied(phase.size());
         for (unsigned i = 0; i < phase.size(); ++i) {
           const auto &mi = *instructions[i / 2];
           for (MCPhysReg p : pool.homes) {
@@ -286,6 +376,26 @@ public:
               }
             }
             occupied[i] += blocked;
+          }
+          if (tieredNarrow) {
+            unsigned narrowBlocked = 0;
+            for (MCPhysReg p : narrowHomes) {
+              bool blocked = llvm::any_of(tri.regunits(p), [&](MCRegUnit u) {
+                return lis.getRegUnit(u).liveAt(phase[i]);
+              });
+              if (!blocked) {
+                for (const MachineOperand &op : mi.operands()) {
+                  if (op.isRegMask() && (i % 2) && op.clobbersPhysReg(p))
+                    blocked = true;
+                  if (op.isReg() && op.getReg().isPhysical() &&
+                      tri.regsOverlap(p, op.getReg()) &&
+                      ((i % 2) ? op.isDef() : (op.readsReg() || op.isEarlyClobber())))
+                    blocked = true;
+                }
+              }
+              narrowBlocked += blocked;
+            }
+            narrowOccupied[i] += narrowBlocked;
           }
         }
         // Count every live overlapping foreign range conservatively, including
@@ -308,19 +418,26 @@ public:
         for (unsigned p = 0; p < phase.size(); ++p) {
           count += delta[p];
           occupied[p] += count;
+          if (tieredNarrow)
+            narrowOccupied[p] += unsigned(std::min<std::int64_t>(count, narrowRegisters));
         }
         if (*std::max_element(occupied.begin(), occupied.end()) <= k)
           continue;
         std::vector<Choice> choices;
         for (const Range *r : local[id])
           appendGaps(*r, mri, lis, tii, x86, priceReloads, weight, loadWindow,
-                     sourceGapPenalty,
-                     stableSource(*r->li), number, choices);
+                     sourceGapPenalty, stableSource(*r->li), r->narrowCandidate,
+                     priceRematUnits, number, choices);
         std::vector<GapArc> arcs;
+        std::vector<bool> narrowEligible;
         arcs.reserve(choices.size());
+        narrowEligible.reserve(choices.size());
         std::fill(delta.begin(), delta.end(), 0);
-        for (const Choice &c : choices) {
+        for (unsigned i = 0; i < choices.size(); ++i) {
+          const Choice &c = choices[i];
           arcs.push_back(c.gap);
+          narrowEligible.push_back(tieredNarrow && c.narrow);
+          NarrowGaps += tieredNarrow && c.narrow;
           ++delta[c.gap.begin];
           --delta[c.gap.end];
         }
@@ -339,12 +456,19 @@ public:
         }
         if (choices.empty())
           continue;
-        GapPlan solution = solveGaps(k, occupied, arcs);
+        GapPlan solution =
+            tieredNarrow ? solveTieredGaps(narrowRegisters, k, narrowOccupied,
+                                           occupied, arcs, narrowEligible)
+                         : solveGaps(k, occupied, arcs);
         if (!solution.feasible)
           continue;
         ++NumPlans;
         NumGaps += choices.size();
-        for (unsigned i = 0; i < choices.size(); ++i)
+        for (unsigned i = 0; i < choices.size(); ++i) {
+          if (solution.keep[i] && narrowEligible[i]) {
+            narrowResident.insert(vrm.getOriginal(choices[i].reg));
+            ++NumNarrowKeeps;
+          }
           if (!solution.keep[i]) {
             const Choice &c = choices[i];
             rejected[vrm.getOriginal(c.reg)].push_back(c.anchors);
@@ -352,8 +476,13 @@ public:
               SpillCost += c.gap.benefit;
             ++NumDropped;
           }
+        }
       }
     }
+  }
+
+  bool isNarrowResident(Register original) const {
+    return narrowResident.contains(original);
   }
 
   bool hasDrops(Register original) const { return rejected.count(original); }

@@ -1,9 +1,11 @@
 #include "AArch64Placement.h"
 #include "../AArch64AssemblyCost.h"
+#include "StaticCost.h"
 #include "ToolProcess.h"
 #include "llvm/Support/JSON.h"
 #include "llvm/Support/raw_ostream.h"
 #include <algorithm>
+#include <cstdlib>
 #include <array>
 #include <map>
 #include <set>
@@ -104,20 +106,20 @@ Candidate compile(ArrayRef<std::string> command, StringRef plugin, const fs::pat
   return result;
 }
 
-AArch64Assembly disassemble(const fs::path &tool, const fs::path &object, const std::string &name) {
-  return parseAArch64Assembly(runTool(
-      {tool.string(), "-d", "--disassemble-symbols=_" + name, object.string()},
-      object.parent_path(), {}, true));
+AArch64Assembly disassemble(const AArch64StaticCostModel &model, const fs::path &object,
+                            const std::string &name) {
+  auto assembly = model.loadFunction(object, name);
+  if (assembly.words.empty() || assembly.words.size() > 384)
+    throw std::runtime_error("unsupported instruction stream");
+  return assembly;
 }
 
-AArch64AssemblyCost estimate(const fs::path &tool, StringRef cpu, const fs::path &scratch,
+// Price one function from its already-disassembled words. Values come from the
+// target's scheduling model queried in this process, so a candidate is scored
+// without starting llvm-mca or llvm-objdump.
+AArch64AssemblyCost estimate(const AArch64StaticCostModel &model,
                              const AArch64Assembly &assembly) {
-  const auto paths = enumerateAArch64Paths(assembly);
-  const std::string input = aarch64MCAInput(paths);
-  const std::string report = runTool({tool.string(), "-mtriple=arm64-apple-macos11", "-mcpu=" + cpu.str(),
-                                    "--iterations=1", "--json", "--timeline", "--timeline-max-cycles=0"},
-                                     scratch, {}, true, input);
-  return readAArch64MCACost(paths, report);
+  return model.priceAssembly(assembly);
 }
 
 Policy preference(const Candidate &candidate, const std::string &name, bool reserved = false) {
@@ -130,22 +132,40 @@ using Early = std::array<double, 5>;
 } // namespace
 
 void allocateAArch64(ArrayRef<std::string> backend, StringRef plugin, StringRef cpu,
-                     const fs::path &ir, const fs::path &output) {
+                     const fs::path &ir, const fs::path &output, const fs::path &report) {
+  const auto saveReport = [&](fs::path object) {
+    if (report.empty())
+      return;
+    object.replace_extension(".jsonl");
+    writeFile(report, fs::is_regular_file(object) ? readFile(object) : "");
+  };
   std::vector<Candidate> candidates{compile(backend, plugin, ir, output)};
   std::map<std::string, bool> eligible;
   for (const auto &[name, report] : candidates.front().reports)
     if (report.linkCompared)
       eligible[name] = report.linkReserved;
-  if (eligible.empty())
+  if (eligible.empty()) {
+    saveReport(output);
     return;
+  }
 
-  const auto tools = fs::path(backend.front()).parent_path();
-  const auto objdump = tools / "llvm-objdump";
-  const auto mca = tools / "llvm-mca";
-  const bool model = fs::is_regular_file(objdump) && fs::is_regular_file(mca);
   const auto scratch = output.parent_path();
-  const std::array<std::pair<bool, int>, 7> alternatives{{{false, 0}, {true, 0}, {false, 1},
-      {false, 2}, {true, 1}, {false, 3}, {false, 4}}};
+  // Every price below comes from this process' scheduling model, so the only
+  // requirement is that the model initialised.
+  const AArch64StaticCostModel staticCost(cpu);
+  const bool model = staticCost.valid();
+  // Order and repair interact weakly: the static model's stack-delay term is
+  // dominated by the reload lead, which is tuned separately below. Drop the
+  // duplicate leading orders explored by the older 28-candidate sweep.
+  static const std::array<std::pair<bool, int>, 5> allAlternatives{{{false, 0}, {true, 0},
+      {false, 1}, {false, 2}, {true, 1}}};
+  // The trial sweep is the dominant compile-time cost: each alternative
+  // re-runs the whole backend. FLOW_RA_AARCH64_TRIALS trims it for
+  // experiments without changing the default search.
+  unsigned trialLimit = allAlternatives.size();
+  if (const char *limit = std::getenv("FLOW_RA_AARCH64_TRIALS"))
+    trialLimit = std::clamp<unsigned>(unsigned(std::atoi(limit)), 1, allAlternatives.size());
+  const ArrayRef<std::pair<bool, int>> alternatives(allAlternatives.data(), trialLimit);
   for (unsigned i = 0; i < (model ? alternatives.size() : 1); ++i) {
     const auto [repair, order] = alternatives[i];
     for (bool reserved : {false, true})
@@ -184,22 +204,42 @@ void allocateAArch64(ArrayRef<std::string> backend, StringRef plugin, StringRef 
     if (!model)
       continue;
     try {
-      const auto baselineAssembly = disassemble(objdump, candidates[baseline].path, name);
-      using Rank = std::tuple<double, double, double, bool, bool>;
+      const auto baselineAssembly = disassemble(staticCost, candidates[baseline].path, name);
+      using Rank = std::tuple<double, double, double, double, bool, bool>;
       std::optional<Rank> best;
       unsigned chosen = baseline;
       std::map<std::vector<std::uint32_t>, std::pair<AArch64AssemblyCost, double>> cache;
+      const auto &baselineRecord = candidates[baseline].reports.at(name);
+      const unsigned baselineSaves = staticCost.calleeSavedSaves(baselineAssembly);
       for (unsigned i = 0; i < candidates.size(); ++i) {
         const auto &candidate = candidates[i];
-        const auto assembly = disassemble(objdump, candidate.path, name);
+        const auto &candidateRecord = candidate.reports.at(name);
+        // A candidate that spills more than the verified baseline only wins by
+        // paying in runtime, and the static model cannot see that. Keep the
+        // search confined to plans that do not add spill traffic.
+        if (i != baseline &&
+            (candidateRecord.stores > baselineRecord.stores ||
+             candidateRecord.reloads > baselineRecord.reloads))
+          continue;
+        const auto assembly = disassemble(staticCost, candidate.path, name);
         auto [found, fresh] = cache.try_emplace(assembly.words);
         if (fresh) {
-          found->second = {estimate(mca, cpu, scratch, assembly), aarch64SpillPosition(assembly)};
+          found->second = {estimate(staticCost, assembly),
+                           staticCost.spillPosition(assembly.words, assembly)};
         }
         const auto &[cost, position] = found->second;
         const auto &record = candidate.reports.at(name);
         const double link = (record.stores || record.reloads ? 1.0 : 0.75) * record.linkUsed;
-        const Rank rank{cost.throughput + 2 * position + link + record.spill / 16 + 0.5 * cost.stackDelay,
+        // Opening a callee-saved register is a first-use cost the allocator
+        // report does not see: the value is never spilled, it only adds a pair
+        // to the prologue and a restore to every exit. A plan that widens the
+        // saved set that way is not cheaper, however good its throughput sum
+        // looks, so the term dominates and the tie-break below keeps the
+        // verifier's own preference.
+        const unsigned saves = staticCost.calleeSavedSaves(assembly);
+        const bool widerSave = saves > baselineSaves;
+        const Rank rank{widerSave ? 1e6 * double(saves - baselineSaves) : 0.0,
+                        cost.throughput + 2 * position + link + record.spill / 16 + 0.5 * cost.stackDelay,
                         cost.cycles, cost.microOps, preference(candidate, name).order != 1,
                         assembly.words != baselineAssembly.words};
         if (!best || rank < *best) {
@@ -215,8 +255,8 @@ void allocateAArch64(ArrayRef<std::string> backend, StringRef plugin, StringRef 
 
   if (model) {
     const auto earlyCost = [&](const Candidate &candidate, const std::string &name) -> Early {
-      const auto assembly = disassemble(objdump, candidate.path, name);
-      const auto cost = estimate(mca, cpu, scratch, assembly);
+      const auto assembly = disassemble(staticCost, candidate.path, name);
+      const auto cost = estimate(staticCost, assembly);
       return {cost.throughput + 0.5 * cost.stackDelay, cost.cycles, double(assembly.words.size()),
               cost.microOps, cost.reloadDelay};
     };
@@ -278,6 +318,7 @@ void allocateAArch64(ArrayRef<std::string> backend, StringRef plugin, StringRef 
     used.insert(index);
   if (used.size() == 1) {
     const auto &winner = candidates[*used.begin()].path;
+    saveReport(winner);
     if (winner != output)
       fs::rename(winner, output);
     return;
@@ -288,6 +329,7 @@ void allocateAArch64(ArrayRef<std::string> backend, StringRef plugin, StringRef 
       preferred[name] = candidates[index].choices.at(name);
   const auto selected = scratch / "selected.o";
   compile(backend, plugin, ir, selected, preferred);
+  saveReport(selected);
   fs::rename(selected, output);
 }
 

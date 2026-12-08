@@ -9,7 +9,8 @@
 namespace llvm::project_flow {
 
 void allocateAArch64(ArrayRef<std::string> backend, StringRef plugin, StringRef cpu,
-                     const std::filesystem::path &ir, const std::filesystem::path &output);
+                     const std::filesystem::path &ir, const std::filesystem::path &output,
+                     const std::filesystem::path &report = {});
 
 } // namespace llvm::project_flow
 #endif

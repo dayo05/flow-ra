@@ -1,6 +1,6 @@
 # Flow 수명 분할과 직접 배정
 
-LLVM 메인 브랜치를 클론한 커밋 `63b30c97f6082ebf34b31bdd81bb50df7672b67b`의 소스로 검증한 24.0.0git 스냅샷이다. 대상은 AMD64(x86-64-v3), macOS Apple M1–M4, Uno R3, Cortex-M33, RV64GC, ESP32-C6다. 해당 LLVM 빌드의 도구와 개발 헤더 경로를 `LLVM_PREFIX`로 지정한다.
+LLVM 메인 브랜치를 클론한 커밋 `63b30c97f6082ebf34b31bdd81bb50df7672b67b`의 소스로 검증한 24.0.0git 동결판이다. 대상은 AMD64(x86-64-v3), macOS Apple M1–M4, Uno R3, Cortex-M33, RV64GC, ESP32-C6다. 해당 LLVM 빌드의 도구와 개발 헤더 경로를 `LLVM_PREFIX`로 지정한다.
 
 ```sh
 sh compile.sh test.c apple-m1 -otest.apple.o
@@ -23,6 +23,14 @@ AMD64에서 분기 합류용 복사와 분기별 수명 분할을 고려해 불�
 
 [호스트별 집계](evidence/host-summary.csv) · [커널 7개 측정](evidence/host-seven-kernels.csv) · [랜덤 함수 2,000개 측정](evidence/host-random-2000.csv.gz) · [회귀별 비교](evidence/amd64-regression-deltas.csv) · [AMD64 실행 검증](evidence/amd64-oracle.log) · [AMD64 동일 바이너리 대조](evidence/amd64-a-a-control.log) · [ARM64 호출 규약 검증](evidence/macos-abi.log) · [ARM64 기계어 대조](evidence/arm64-corpus-equivalence.log)
 
+Embench-IoT 19개를 두 MCU에서 그대로 돌리면 아직 Greedy보다 느리다. 최종 플래그에서 STM32H533은 사이클 기하평균 1.87% 늘고(12개 악화, 4개 개선, 3개 동일), ESP32-C6은 0.60% 늘었다(9개 개선, 9개 악화, 1개 동일). 동결 시점의 H533 7.08%와 C6 1.53%에서 줄어든 수치다. [Embench MCU 결과](evidence/embench-mcu.csv)
+
+주요 원인은 두 가지이고 둘 다 측정으로 확인했다. 첫째, Thumb 백엔드가 값을 레지스터에 남기지 않고 스택에 내리는 결정이다. H533의 `edn`은 스택 접근이 91회로 Greedy의 10배였고 사이클이 28.8% 늘었다. 둘째, 로컬 주소 상수를 사용 지점마다 다시 만드는 결정이다. `qrencode`는 `@strinbuf`를 Greedy가 4회만 적재하는 반면 초기 Flow는 56회 다시 만들었다. `@strinbuf`는 전역 포인터라 값이 호출 사이에 바뀔 수 있어, 적재 결과를 네트워크의 한 점유 비용으로 접는 단일 상품 모델이 Greedy의 machine-CSE만큼 값을 오래 붙잡지 못한다.
+
+같은 스택 슬롯을 반복해 되읽는 reload를 하나로 합치는 경로(`-flow-ra-retain-spill-reloads`)를 넣어 `nettle-sha256`을 12.52%에서 2.47%로, `aha-mont64`를 8.11%에서 5.45%로 낮췄다. RISC-V에서도 같은 병합이 동작해 `nettle-sha256`이 18.77%에서 2.65%로 줄었고 C6 기하평균은 1.53%에서 0.60%로 줄었다. 손으로 쓴 커널 7개의 개선(4.51%)과 이 결과는 모순이 아니다. 커널들은 루프 하나와 긴 수명 값으로 이루어져 유량 모델이 맞아떨어지고, Embench는 여러 함수와 분기로 수명이 끊긴다.
+
 Uno R3에서 AVR 전용 배정을 검증했다. 기본 Greedy 대비 7개 커널의 사이클은 기하평균으로 7.56% 줄었고, STM32H533에서는 4.51% 줄었다. [MCU 커널별 결과](evidence/mcu-nightly-kernels.csv) · [Uno UART](evidence/uno-nightly-uart.json)
 
 ESP32-C6는 타깃 레지스터 우선순위, 복사 비용, 충돌 재색칠과 재배정을 적용했다. 실물의 7개 커널에서 사이클은 기하평균 3.97% 줄었으며 코드 합계는 248바이트 줄었다. [ESP32-C6 커널별 결과](evidence/esp32c6-nightly-kernels.csv)
+
+macOS Apple M1에서는 LNT를 Greedy와 나란히 돌렸다. 실행 시간은 기하평균 2.05% 짧아졌고(1,112개), 컴파일 시간은 29.9% 늘었다(290개). 앞선 측정에서 보이던 7%대 차이는 두 결함에서 나왔다. 첫째, 드라이버가 Darwin에도 `-ffreestanding`을 붙여 `pow`·`sincos` 같은 내장 함수 인식을 껐다. 둘째, 배치 탐색이 callee-saved 레지스터를 여는 비용을 순위에 넣지 않았다. 이 비용은 `spill_stores`로 보고되지 않아 기존 가드에도 걸리지 않았다. 두 항목을 고친 뒤 Dither는 7.3배에서 Greedy와 같은 수준으로 돌아왔다.

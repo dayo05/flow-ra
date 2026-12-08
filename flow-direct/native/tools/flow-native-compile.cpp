@@ -24,29 +24,56 @@ struct Target {
   std::vector<std::string> clang;
   std::vector<std::string> llc;
   std::vector<std::string> allocation;
+  // True for the macOS triples. It selects the SDK sysroot and keeps the
+  // hosted libc builtins enabled.
+  bool hosted = false;
+  // True for the bare-metal targets, where there is no C library to call into.
+  // Hosted triples must not set it: it turns builtins such as fabs or pow into
+  // libcalls, which then need -lm that the test harness does not pass.
+  bool freestanding = false;
 };
 
 Target targetOptions(StringRef name) {
   if (name == "amd64")
-    return {"x86_64-unknown-linux-gnu", {"-march=x86-64-v3", "-fomit-frame-pointer"},
-        {"-mcpu=x86-64-v3"}, {"-flow-ra-local-order", "-flow-ra-repair", "-flow-ra-stable-load",
+    // Debian links PIE by default, so an object built without -fPIE cannot be
+    // linked into an executable there.
+    return {"x86_64-unknown-linux-gnu",
+        {"-march=x86-64-v3", "-fomit-frame-pointer", "-fPIE"},
+        {"-mcpu=x86-64-v3", "-relocation-model=pic"},
+        {"-flow-ra-local-order", "-flow-ra-repair", "-flow-ra-stable-load",
         "-flow-ra-copy-cost", "-flow-ra-target-priority", "-flow-ra-evict-retry",
         "-flow-ra-gap-stable-load", "-flow-ra-encoding-cost", "-flow-ra-undef-ready"}};
+  // The LNT suite for amd64 has to run somewhere. On an Apple host that means a
+  // Darwin x86_64 triple executed under Rosetta, whose baseline is the SSE2
+  // x86-64 ISA: Rosetta does not implement AVX, so an x86-64-v3 binary traps.
+  if (name == "apple-amd64")
+    return {"x86_64-apple-macos11", {"-march=x86-64"}, {"-mcpu=generic"},
+        {"-flow-ra-local-order", "-flow-ra-repair", "-flow-ra-stable-load",
+        "-flow-ra-copy-cost", "-flow-ra-target-priority", "-flow-ra-evict-retry",
+        "-flow-ra-gap-stable-load", "-flow-ra-encoding-cost", "-flow-ra-undef-ready"},
+        true};
   if (name == "uno")
-    return {"avr", {"-mmcu=atmega328p"}, {"-mcpu=atmega328p"}, {}};
+    return {"avr", {"-mmcu=atmega328p"}, {"-mcpu=atmega328p"}, {}, false, true};
   if (name == "cortex-m33")
     return {"thumbv8m.main-none-eabi", {"-mcpu=cortex-m33", "-mthumb", "-mfloat-abi=soft", "-fomit-frame-pointer"},
-            {"-mcpu=cortex-m33"}, {"-flow-ra-thumb16"}};
+            {"-mcpu=cortex-m33"},
+            {"-flow-ra-thumb16", "-flow-ra-tiered-flow", "-flow-ra-local-order",
+             "-flow-ra-target-priority", "-flow-ra-evict-retry", "-flow-ra-copy-cost",
+             "-flow-ra-repair", "-flow-ra-retain-spill-reloads",
+             "-flow-ra-price-thumb-immediates", "-flow-ra-price-thumb-address-windows",
+             "-flow-ra-weight-thumb-encodings"},
+            false, true};
   if (name == "esp32c6")
     return {"riscv32-unknown-elf", {"-march=rv32imac_zicsr_zifencei", "-mabi=ilp32"},
         {"-mattr=+m,+a,+c,+zicsr,+zifencei", "-target-abi=ilp32", "-riscv-rvv-regalloc=basic"},
-        {"-flow-ra-local-order", "-flow-ra-target-priority", "-flow-ra-evict-retry", "-flow-ra-copy-cost", "-flow-ra-repair"}};
+        {"-flow-ra-local-order", "-flow-ra-target-priority", "-flow-ra-evict-retry", "-flow-ra-copy-cost",
+         "-flow-ra-repair", "-flow-ra-encoding-cost"}};
   if (name == "riscv64")
     return {"riscv64-unknown-elf", {"-march=rv64gc", "-mabi=lp64d", "-mcmodel=medany"},
             {"-mattr=+m,+a,+f,+d,+c,+zicsr,+zifencei", "-target-abi=lp64d", "-riscv-rvv-regalloc=basic"}, {}};
   if (name == "apple-m1" || name == "apple-m2" || name == "apple-m3" || name == "apple-m4") {
     const auto cpu = "-mcpu=" + name.str();
-    return {"arm64-apple-macos11", {cpu}, {cpu}, {"-flow-ra-arm64-costs"}};
+    return {"arm64-apple-macos11", {cpu}, {cpu}, {"-flow-ra-arm64-costs"}, true};
   }
   throw std::invalid_argument("unknown compilation target: " + name.str());
 }
@@ -54,6 +81,23 @@ Target targetOptions(StringRef name) {
 bool objectFlag(StringRef option) {
   return option != "-E" && option != "-S" && option != "-emit-llvm" &&
          option != "-fsyntax-only" && option != "-M" && option != "-MM";
+}
+
+// The frontend needs to know the input language explicitly: the driver sets
+// -target itself, so clang never guesses from the host triple, and -x c would
+// reject every C++ header.
+struct Frontend {
+  std::string driver;
+  std::string language;
+};
+
+Frontend frontend(const fs::path &source) {
+  const auto extension = StringRef(source.extension().string()).lower();
+  if (extension == ".cpp" || extension == ".cc" || extension == ".cxx" ||
+      extension == ".c++" || extension == ".ii" || extension == ".mm" ||
+      extension == ".m")
+    return {"clang++", "c++"};
+  return {"clang", "c"};
 }
 
 bool needsPressurePass(StringRef ir) {
@@ -329,7 +373,7 @@ void allocateUno(const std::vector<std::string> &backend, const fs::path &ir,
 
 int main(int argc, char **argv) {
   if (argc < 5) {
-    errs() << "usage: flow-native-compile LLVM_PREFIX FLOW_PLUGIN PRESSURE_PLUGIN SOURCE.c [target] [-o FILE] [clang flags]\n";
+    errs() << "usage: flow-native-compile LLVM_PREFIX FLOW_PLUGIN PRESSURE_PLUGIN SOURCE [target] [-o FILE] [clang flags]\n";
     return 2;
   }
   try {
@@ -338,20 +382,26 @@ int main(int argc, char **argv) {
     const StringRef pressure = argv[3];
     const fs::path source = fs::canonical(argv[4]);
     if (!fs::is_regular_file(source))
-      throw std::invalid_argument("expected a C input file");
+      throw std::invalid_argument("expected a source file");
     int position = 5;
     std::string name = "amd64";
     if (position < argc && !StringRef(argv[position]).starts_with("-"))
       name = StringRef(argv[position++]).lower();
     const std::map<std::string, std::string> aliases{{"x86-64-v3", "amd64"}, {"atmega328p", "uno"},
         {"uno-r3", "uno"}, {"arduino-uno-r3", "uno"}, {"stm32h533", "cortex-m33"},
-        {"h533", "cortex-m33"}, {"esp32-c6", "esp32c6"}};
+        {"h533", "cortex-m33"}, {"esp32-c6", "esp32c6"}, {"amd64-darwin", "apple-amd64"},
+        {"x86_64-apple", "apple-amd64"}};
     if (const auto found = aliases.find(name); found != aliases.end())
       name = found->second;
     const auto target = targetOptions(name);
-    const bool apple = StringRef(name).starts_with("apple-");
+    // Hosted targets keep the SDK headers usable; only the Apple-silicon names
+    // get the AArch64 placement sweep, which models that ISA's cost table.
+    const bool hosted = target.hosted;
+    const bool appleSilicon = StringRef(name).starts_with("apple-m");
     fs::path output = source.parent_path() / (source.stem().string() + "." + name + ".o");
-    std::vector<std::string> defaults{(tools / "clang").string(), "-x", "c", "-target", target.triple};
+    const auto language = frontend(source);
+    std::vector<std::string> defaults{(tools / language.driver).string(), "-x", language.language,
+        "-target", target.triple};
     defaults.insert(defaults.end(), target.clang.begin(), target.clang.end());
     std::vector<std::string> extras;
     while (position < argc) {
@@ -380,12 +430,21 @@ int main(int argc, char **argv) {
       defaults.insert(defaults.end(), {"--sysroot", sysroot});
     }
 #ifdef __APPLE__
-    else if (apple) {
+    else if (hosted) {
       const auto sysroot = runTool({"xcrun", "--sdk", "macosx", "--show-sdk-path"}, scratch, {}, true);
       defaults.insert(defaults.end(), {"-isysroot", StringRef(sysroot).trim().str()});
     }
 #endif
-    defaults.insert(defaults.end(), {"-O3", "-ffreestanding", "-ffunction-sections", "-fdata-sections"});
+    defaults.insert(defaults.end(), {"-O3"});
+    // Freestanding belongs to the bare-metal targets only. On a hosted triple it
+    // disables the builtin library functions the headers rely on (fabs, pow,
+    // memcpy, ...), so math intrinsics become libcalls that need -lm. In C++ it
+    // additionally makes clang treat `main` as an ordinary function and emit
+    // `_Z4mainv`, which no runtime start file can find.
+    if ((target.freestanding || getenv("FLOW_FORCE_FREESTANDING")) &&
+        language.language == "c")
+      defaults.push_back("-ffreestanding");
+    defaults.insert(defaults.end(), {"-ffunction-sections", "-fdata-sections"});
     defaults.insert(defaults.end(), extras.begin(), extras.end());
     auto ir = scratch / "module.ll";
     defaults.insert(defaults.end(), {"-S", "-emit-llvm", source.string(), "-o", ir.string()});
@@ -411,7 +470,7 @@ int main(int argc, char **argv) {
     } else {
       backend.insert(backend.end(), {"-regalloc=project-flow", "-flow-ra-commit-gaps"});
       backend.insert(backend.end(), target.allocation.begin(), target.allocation.end());
-      if (apple) {
+      if (appleSilicon) {
         allocateAArch64(backend, plugin, name, ir, object);
       } else {
         backend.insert(backend.end(), {"-filetype=obj", ir.string(), "-o", object.string()});

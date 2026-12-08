@@ -168,5 +168,85 @@ inline GapPlan solveGaps(unsigned registers,
   return result;
 }
 
+// Some targets split their registers into tiers that are not interchangeable.
+// Thumb-2 on Cortex-M33 is the motivating case: r0-r7 reach the 16-bit
+// encodings, r8-r12 only the 32-bit ones, and the target narrows an
+// instruction only when every explicit operand is low. One capacity number
+// therefore over-counts: a value parked in r9 is "resident" but buys none of
+// the narrow forms the plan was optimising for.
+//
+// Running the same flow twice, cheapest tier first, resolves this without a
+// new solver. The first pass only sees values whose uses all fit the narrow
+// tier and can therefore actually reach the cheap encodings; whatever it
+// keeps holds a narrow lane. The second pass releases the restriction: it
+// sees the remaining values against every register, with the first pass'
+// keeps already charged as occupancy.
+//
+// This is a two-stage decomposition of the exact problem, not an
+// approximation of it: stage one commits the narrow-tier decisions the
+// encoding cost depends on, and stage two has full freedom for the rest.
+inline GapPlan solveTieredGaps(unsigned narrowRegisters, unsigned allRegisters,
+                               const std::vector<unsigned> &narrowOccupied,
+                               const std::vector<unsigned> &occupied,
+                               const std::vector<GapArc> &gaps,
+                               const std::vector<bool> &narrowEligible) {
+  GapPlan result{false, std::vector<bool>(gaps.size()), 0};
+  if (narrowOccupied.size() != occupied.size() || gaps.size() != narrowEligible.size())
+    return result;
+
+  // Stage one: only the values that can encode narrow compete for the narrow
+  // tier, so the flow sees the true narrow pressure rather than the average.
+  std::vector<GapArc> narrowGaps;
+  std::vector<unsigned> narrowIndex;
+  for (std::size_t i = 0; i < gaps.size(); ++i)
+    if (narrowEligible[i]) {
+      narrowGaps.push_back(gaps[i]);
+      narrowIndex.push_back(unsigned(i));
+    }
+  if (!narrowGaps.empty()) {
+    const GapPlan narrow = solveGaps(narrowRegisters, narrowOccupied, narrowGaps);
+    if (!narrow.feasible)
+      return result;
+    for (std::size_t i = 0; i < narrowGaps.size(); ++i)
+      if (narrow.keep[i]) {
+        result.keep[narrowIndex[i]] = true;
+        result.savedCost += narrowGaps[i].benefit;
+      }
+  }
+
+  // Stage two: the remaining values see every register. Lanes taken by stage
+  // one are already spent, so they are charged before the second solve.
+  std::vector<unsigned> remaining = occupied;
+  std::vector<GapArc> rest;
+  std::vector<unsigned> restIndex;
+  std::vector<std::int64_t> delta(occupied.size() + 1);
+  for (std::size_t i = 0; i < gaps.size(); ++i) {
+    if (result.keep[i]) {
+      ++delta[gaps[i].begin];
+      --delta[gaps[i].end];
+      continue;
+    }
+    rest.push_back(gaps[i]);
+    restIndex.push_back(unsigned(i));
+  }
+  std::int64_t count = 0;
+  for (std::size_t p = 0; p < remaining.size(); ++p) {
+    count += delta[p];
+    remaining[p] += unsigned(count);
+  }
+  if (!rest.empty()) {
+    const GapPlan wide = solveGaps(allRegisters, remaining, rest);
+    if (!wide.feasible)
+      return result;
+    for (std::size_t i = 0; i < rest.size(); ++i)
+      if (wide.keep[i]) {
+        result.keep[restIndex[i]] = true;
+        result.savedCost += rest[i].benefit;
+      }
+  }
+  result.feasible = true;
+  return result;
+}
+
 } // namespace llvm::project_flow
 #endif

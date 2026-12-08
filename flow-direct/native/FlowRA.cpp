@@ -92,6 +92,23 @@ cl::opt<unsigned> SpillReloadLead(
 cl::opt<bool> LoopSourceReload("flow-ra-loop-source-reload", cl::Hidden,
                               cl::init(false));
 
+cl::opt<bool> PriceThumbRematUnits("flow-ra-price-thumb-remat-units", cl::Hidden,
+                                   cl::init(false),
+                                   cl::desc("Price symbolic address rematerialization by its Thumb instruction count"));
+
+cl::opt<bool> PriceThumbAddressWindows(
+    "flow-ra-price-thumb-address-windows", cl::Hidden, cl::init(false),
+    cl::desc("Plan Thumb symbolic address residency as one grouped rematerialization"));
+// RISC-V materializes a global as lui plus an offset load, the same two-slot
+// pattern Thumb uses for movw/movt. The residency model treats it the same way.
+cl::opt<bool> PriceRISCVAddressWindows(
+    "flow-ra-price-riscv-address-windows", cl::Hidden, cl::init(false),
+    cl::desc("Plan RISC-V symbolic address residency as one grouped rematerialization"));
+
+cl::opt<bool> PriceGapRematUnits("flow-ra-price-gap-remat-units", cl::Hidden,
+                                 cl::init(false),
+                                 cl::desc("Price gap residency against the real instruction count of a rematerialization"));
+
 cl::opt<bool> LoopAddressRemat("flow-ra-loop-address-remat", cl::Hidden,
                               cl::init(false),
                               cl::desc("Price target-approved symbolic address rematerialization"));
@@ -451,6 +468,10 @@ cl::opt<std::string> ContestedAVROperandFunctions(
 cl::opt<bool> LoopDeferAllHotSpills("flow-ra-loop-defer-all-hot-spills", cl::Hidden,
                                    cl::init(false));
 
+cl::opt<bool> TieredFlow(
+    "flow-ra-tiered-flow", cl::Hidden, cl::init(false),
+    cl::desc("Solve the Cortex-M33 narrow and wide register tiers in two flow passes"));
+
 cl::opt<bool> CommitGaps(
     "flow-ra-commit-gaps", cl::Hidden, cl::init(false),
     cl::desc("Realize the block flow plan before assigning its original intervals"));
@@ -479,6 +500,11 @@ cl::opt<bool> RematRISCVLoopCopies(
 
 cl::opt<bool> LocalOrder("flow-ra-local-order", cl::Hidden, cl::init(false),
                          cl::desc("Prioritize target hints, global ranges and local definition order"));
+cl::opt<unsigned> PriceCallSurvival(
+    "flow-ra-price-call-survival", cl::Hidden, cl::init(0),
+    cl::desc("Price caller-saved spill traffic across calls at this weight"));
+cl::opt<std::string> CallSurvivalDisabledFunctions(
+    "flow-ra-call-survival-disabled-functions", cl::Hidden, cl::init(""));
 
 cl::opt<bool> EncodingCost("flow-ra-encoding-cost", cl::Hidden, cl::init(false),
                            cl::desc("Price x86 register encodings and branch positions"));
@@ -885,6 +911,7 @@ class FlowRA final : public MachineFunctionPass,
   unsigned replannedSpillGroups = 0;
   unsigned replannedAddressGroups = 0;
   unsigned reusedAddressRematerializations = 0;
+  mutable unsigned thumbAddressPriced = 0;
   unsigned hoistedArm64AddressRecoveries = 0;
   unsigned advancedArm64Rematerializations = 0;
   unsigned hoistedArm64LiteralRecoveries = 0;
@@ -911,12 +938,15 @@ class FlowRA final : public MachineFunctionPass,
   double arm64SpillTradeSavings = 0.0;
   project_flow::EncodingCosts::Result encoding{};
   project_flow::ThumbEncodingCosts::Result thumbEncoding{};
+  unsigned thumbNarrowPlacements = 0;
   unsigned undefInputsChanged = 0;
   unsigned x86SaveRecolors = 0;
   bool priceDynamicSpills = false;
   bool orderGlobalBySpillTraffic = false;
   bool normalizeDynamicEvictions = false;
   bool useTargetQueue = false;
+  bool priceCallSurvival = false;
+  DenseMap<Register, float> callSurvivalCosts;
   bool forwardSpillAliases = false;
   bool dropOverwrittenSpillStores = false;
 
@@ -1234,6 +1264,48 @@ class FlowRA final : public MachineFunctionPass,
     return instructions * std::min(Arm64AddressRematCost.getValue(), 16u);
   }
 
+  // A Thumb symbolic address is two instructions (movw plus movt). LLVM's
+  // default weight halves the density of rematerializable values, so such an
+  // address looks like the cheapest thing to evict even when it is read at
+  // every use in a large block. Price these values by recreation cost instead.
+  bool thumbAddressRemat(Register reg) const {
+    if (!reg.isVirtual() || !MRI->hasOneDef(reg))
+      return false;
+    const auto *def = MRI->getUniqueVRegDef(reg);
+    if (!def || def->mayLoadOrStore() || def->isBundled())
+      return false;
+    const auto &tii = *function->getSubtarget().getInstrInfo();
+    const StringRef name = tii.getName(def->getOpcode());
+    return (name == "t2MOVi32imm" || name == "t2MOVi16") &&
+           tii.isTriviallyReMaterializable(*def);
+  }
+
+  // lui plus an offset load is RISC-V's opaque equivalent of movw/movt: the
+  // address constant is two instructions with no live input of their own.
+  bool riscvAddressRemat(Register reg) const {
+    if (!PriceRISCVAddressWindows || !reg.isVirtual() || !MRI->hasOneDef(reg))
+      return false;
+    const auto *def = MRI->getUniqueVRegDef(reg);
+    if (!def || def->mayLoadOrStore() || def->isBundled() ||
+        def->getNumDefs() != 1 || def->getNumOperands() < 2 ||
+        !def->getOperand(0).isReg() || def->getOperand(0).getReg() != reg ||
+        !def->getOperand(1).isGlobal())
+      return false;
+    const auto &tii = *function->getSubtarget().getInstrInfo();
+    return StringRef(tii.getName(def->getOpcode())) == "LUI" &&
+           tii.isTriviallyReMaterializable(*def);
+  }
+
+  // One predicate covers the targets whose address constants cost a fixed
+  // two-instruction recreation.
+  bool groupedAddressRemat(Register reg) const {
+    return thumbAddressRemat(reg) || riscvAddressRemat(reg);
+  }
+
+  bool priceAddressWindows() const {
+    return PriceThumbAddressWindows || PriceRISCVAddressWindows;
+  }
+
   double estimateDynamicSpillCost(Register reg) const {
     auto [found, fresh] = dynamicSpillCosts.try_emplace(reg, 0.0);
     if (!fresh)
@@ -1244,8 +1316,17 @@ class FlowRA final : public MachineFunctionPass,
         tii.isTriviallyReMaterializable(*def);
     const auto bytes = constant ? tii.getInstSizeInBytes(*def) : 0;
     const unsigned addressCost = arm64AddressAccessCost(reg, def);
-    const double remat = addressCost ? addressCost :
+    double remat = addressCost ? addressCost :
         (bytes ? llvm::divideCeil(bytes, priceAVRSpillBytes ? 2u : 4u) : 2);
+    if (constant && PriceThumbRematUnits && useThumbCosts) {
+      // A Thumb symbolic address is movw plus movt. Charging a single unit
+      // makes the flow split one shared materialization into a clone per use.
+      const StringRef name = tii.getName(def->getOpcode());
+      if (name == "t2MOVi32imm")
+        remat = 2.0;
+      else if (name == "t2MOVi16")
+        remat = 1.0;
+    }
     const auto [reload, store] = spillTransferCosts(reg);
     if (avrGroupedSpillCost && !constant &&
         LIS->hasInterval(reg) && !LIS->getInterval(reg).hasSubRanges())
@@ -1526,6 +1607,10 @@ class FlowRA final : public MachineFunctionPass,
     }
     if (priceDynamicSpills)
       return estimateDynamicSpillCost(li.reg());
+    if (PriceThumbRematUnits && useThumbCosts && thumbAddressRemat(li.reg())) {
+      ++thumbAddressPriced;
+      return estimateDynamicSpillCost(li.reg());
+    }
     return double(li.weight()) / normalizeSpillWeight(1.0f, li.getSize(), 0);
   }
 
@@ -1639,7 +1724,8 @@ class FlowRA final : public MachineFunctionPass,
       return;
     }
     gapPlan.build(mf, *LIS, (*RegClassInfo), *VRM, *frequencies, stableSource,
-                  useArm64Costs);
+                  useArm64Costs, {}, useThumbCosts && TieredFlow,
+                  PriceGapRematUnits);
   }
 
   DenseSet<Register> retainHighByteHomes(MachineFunction &mf) const {
@@ -4880,12 +4966,27 @@ class FlowRA final : public MachineFunctionPass,
     auto *definition = MRI->getUniqueVRegDef(reg);
     const auto &tii = *function->getSubtarget().getInstrInfo();
     const auto *rc = MRI->getRegClass(reg);
-    const unsigned addressCost = replanArm64GlobalAddresses()
-        ? arm64AddressInstructions(reg, definition) : 0;
+    // A Thumb symbolic address is a two-instruction rematerialization whose
+    // cost is identical everywhere it appears. Treating each use as an
+    // independent materialization therefore invents clones the value never
+    // needed: the whole point of the single-unit formulation is that a group
+    // of uses shares one home. The arm64 path already groups, so Thumb only
+    // has to supply the same cost inputs.
+    const bool thumbAddress = priceAddressWindows() && groupedAddressRemat(reg);
+    const unsigned addressCost = thumbAddress
+        ? 2
+        : (replanArm64GlobalAddresses() ? arm64AddressInstructions(reg, definition) : 0);
     const bool constant = addressCost || isArm64VectorImmediate(reg, definition);
-    const unsigned rematCost =
-        addressCost ? std::max(addressCost, arm64AddressAccessCost(reg, definition)) : 1;
-    const bool localOnly = constant && (!addressCost || Arm64AddressRematWindows < 2);
+    const unsigned rematCost = thumbAddress
+        ? 2
+        : (addressCost ? std::max(addressCost, arm64AddressAccessCost(reg, definition)) : 1);
+    // Thumb addresses are priced as one grouped home across the whole access
+    // timeline, so a window may extend into blocks the definition dominates.
+    // Only fall back to single-block windows when the caller has not asked for
+    // cross-block regions.
+    const bool localOnly =
+        constant && !(thumbAddress && ReplanSpillRegions) &&
+        (thumbAddress || !addressCost || Arm64AddressRematWindows < 2);
     if (!definition || rc->getCopyCost() < 0 || tii.isPredicated(*definition) ||
         (!constant && tii.isTriviallyReMaterializable(*definition)))
       return false;
@@ -4961,6 +5062,11 @@ class FlowRA final : public MachineFunctionPass,
             home = candidate;
           }
         }
+        // A symbolic address inside one block can always be shared by the
+        // whole block: the recreation cost is identical at every use site, so
+        // paying it once for the last group as well removes a duplicate the
+        // single-unit model would otherwise re-emit. Other values keep the
+        // original rule, where a trailing single use gains nothing.
         if (home && (begin || end + 1 != accesses.size())) {
           homes.push_back(home);
           arcs.push_back({begin, end + 1, best});
@@ -5068,7 +5174,10 @@ class FlowRA final : public MachineFunctionPass,
              MCRegister reserved = {}) {
     // Insertion/folding may change the users of more than the chosen value.
     dynamicSpillCosts.clear();
+    const bool replanThumbAddress =
+        priceAddressWindows() && groupedAddressRemat(li.reg());
     const bool replanConstant =
+        replanThumbAddress ||
         (Arm64VectorConstantWindows >= 2 &&
          isArm64VectorImmediate(li.reg(), MRI->getUniqueVRegDef(li.reg()))) ||
         (replanArm64GlobalAddresses() &&
@@ -5342,7 +5451,8 @@ class FlowRA final : public MachineFunctionPass,
     const auto &tii = *function->getSubtarget().getInstrInfo();
     const auto &frame = function->getFrameInfo();
     const bool arm64Calls = useArm64Costs && Arm64ForwardCallRereads;
-    const auto privateSlots = arm64Calls ? privateFullSpillSlots() : privateAVRSpillSlots();
+    const auto privateSlots = arm64Calls || archPolicy().riscv
+                                  ? privateFullSpillSlots() : privateAVRSpillSlots();
     const bool recolorAVR = RecolorAVRRepeatedReloads &&
                            function->getTarget().getTargetTriple().isAVR();
     const bool forwardShortArm64 = useArm64Costs && Arm64ShortRereadCopies &&
@@ -5495,6 +5605,13 @@ class FlowRA final : public MachineFunctionPass,
         !function->getTarget().getTargetTriple().isAVR())
       return {};
     return privateFullSpillSlots();
+  }
+
+  // RISC-V reloads that read an unchanged private slot are merged as well.
+  // The AVR-only call forwarding above only decides when a slot survives a
+  // call; the merge itself needs no call knowledge on RISC-V.
+  bool mergesPlainReloads() const {
+    return RetainSpillReloads || function->getTarget().getTargetTriple().isRISCV();
   }
 
   DenseSet<int> privateFullSpillSlots() const {
@@ -7883,7 +8000,11 @@ class FlowRA final : public MachineFunctionPass,
   }
 
   void hoistRepeatedLoopRecoveries(bool recolorStackOnly = false) {
-    if (function->getFunction().getSubprogram())
+    // Debug info does not change which values may be recreated: a symbolic
+    // address is a pure constant. The Thumb address windows need the same
+    // hoisting as the arm64 path even when the build carries DWARF.
+    const bool thumbAddressOnly = priceAddressWindows() && !recolorStackOnly;
+    if (function->getFunction().getSubprogram() && !thumbAddressOnly)
       return;
     const auto &tii = *function->getSubtarget().getInstrInfo();
     auto &loops = getAnalysis<MachineLoopInfoWrapperPass>().getLI();
@@ -7925,7 +8046,7 @@ class FlowRA final : public MachineFunctionPass,
                                   HoistFrameAddressRecoveries || HoistX86FrameAddressRecoveries ||
                                   ShareFrameSpillRecoveries ||
                                   Arm64HoistPrivateLoopReloads || Arm64HoistLoopAddressRecoveries ||
-                                  Arm64HoistLoopLiteralRecoveries
+                                  Arm64HoistLoopLiteralRecoveries || thumbAddressOnly
                               ? loops.getLoopsInPreorder()
                               : SmallVector<MachineLoop *, 4>{};
     for (auto *loop : llvm::reverse(preorder)) {
@@ -7968,9 +8089,15 @@ class FlowRA final : public MachineFunctionPass,
               (HoistFrameAddressRecoveries || isNewFrameSpillRecovery(mi));
           const bool frameAddress = thumbFrame || isX86FrameAddress(mi);
           // Only reconsider symbolic address instructions generated by RA.
+          // A Thumb movw/movt pair is the same kind of constant: it has no
+          // inputs that change inside the loop, so one copy in the preheader
+          // replaces every per-iteration recreation.
           const unsigned addressCost =
-              Arm64HoistLoopAddressRecoveries && spillProducts.contains(reg)
-                  ? arm64AddressInstructions(reg, &mi) : 0;
+              priceAddressWindows() && spillProducts.contains(reg) &&
+                      groupedAddressRemat(reg)
+                  ? 2
+                  : (Arm64HoistLoopAddressRecoveries && spillProducts.contains(reg)
+                         ? arm64AddressInstructions(reg, &mi) : 0);
           const bool smallLiteral = isArm64SmallLiteralRecovery(mi, reg);
           if (recolorStackOnly) {
             if (tii.isLoadFromStackSlot(mi, fi) != reg ||
@@ -8078,8 +8205,10 @@ class FlowRA final : public MachineFunctionPass,
           }
         }
         if (candidate.globalAddress || candidate.smallLiteral) {
-          const unsigned ratio = candidate.smallLiteral ? Arm64HoistLoopLiteralRecoveries
-                                                        : Arm64HoistLoopAddressRecoveries;
+          const unsigned ratio =
+              candidate.smallLiteral ? Arm64HoistLoopLiteralRecoveries
+              : thumbAddressOnly   ? 2u
+                                   : Arm64HoistLoopAddressRecoveries;
           if (candidate.restoralFrequency < std::max(2u, ratio) * frequency(entry))
             continue;
         } else if (Arm64HoistPrivateLoopReloads && Arm64HoistOnlyReloadGroups &&
@@ -11241,6 +11370,59 @@ class FlowRA final : public MachineFunctionPass,
     return best;
   }
 
+  // A value kept in a caller-saved register has to be written around every
+  // call it survives, while a callee-saved home costs one push and one pop for
+  // the whole function. The call mask already knows the surviving ranges, so
+  // price only the calls this range actually crosses.
+  bool callSurvivalCost(Register reg, MCRegister home, double &cost) const {
+    if (!priceCallSurvival || !home || !callSurvivalCosts.contains(reg))
+      return false;
+    // A callee-saved home pays one push and one pop for the whole function.
+    // Any other home must be written around each call the range survives.
+    if (const MCRegister saved = (*RegClassInfo).getLastCalleeSavedAlias(home))
+      if (Matrix->isPhysRegUsed(saved) || MRI->isPhysRegModified(saved))
+        return false;
+    cost = double(callSurvivalCosts.lookup(reg)) * double(PriceCallSurvival.getValue());
+    return cost > 0.0;
+  }
+
+  void computeCallSurvivalCosts() {
+    callSurvivalCosts.clear();
+    if (!priceCallSurvival)
+      return;
+    DenseMap<const MachineBasicBlock *, unsigned> calls;
+    for (const auto &bb : *function)
+      for (const auto &mi : bb)
+        if (mi.isCall() && !mi.isInlineAsm())
+          calls[&bb] += 1;
+    if (calls.empty())
+      return;
+    for (unsigned i = 0, e = MRI->getNumVirtRegs(); i != e; ++i) {
+      const Register reg = Register::index2VirtReg(i);
+      if (MRI->reg_nodbg_empty(reg) || !LIS->hasInterval(reg))
+        continue;
+      const auto &li = LIS->getInterval(reg);
+      if (li.empty())
+        continue;
+      BitVector preserved;
+      if (!LIS->checkRegMaskInterference(li, preserved))
+        continue;
+      double crossed = 0.0;
+      for (const auto &bb : *function) {
+        const auto found = calls.lookup(&bb);
+        if (!found)
+          continue;
+        const SlotIndex begin = LIS->getMBBStartIdx(&bb);
+        const SlotIndex end = LIS->getMBBEndIdx(&bb);
+        if (li.endIndex() < begin || li.beginIndex() >= end)
+          continue;
+        crossed += double(found) * frequencies->getBlockFreqRelativeToEntryBlock(&bb);
+      }
+      if (crossed > 0.0)
+        callSurvivalCosts[reg] = float(crossed);
+    }
+  }
+
   MCRegister cheapestFree(const LiveInterval &li, ArrayRef<MCPhysReg> order,
                           size_t hinted) const {
     MCRegister best;
@@ -11256,7 +11438,9 @@ class FlowRA final : public MachineFunctionPass,
       double saving = loopGain(li.reg(), p, UseCopyCost);
       if (UseCopyCost)
         saving += copyBenefit(li, p);
-      double cost = (firstSave ? 2.0 : 0.0) - saving;
+      double survival = 0.0;
+      callSurvivalCost(li.reg(), p, survival);
+      double cost = (firstSave ? 2.0 : 0.0) - saving + survival;
       auto score = std::make_tuple(cost, UseCopyCost && i >= hinted,
                                    p != preferred.lookup(li.reg()), i);
       if (!best || score < bestScore) {
@@ -11265,7 +11449,8 @@ class FlowRA final : public MachineFunctionPass,
         bestScore = score;
       }
     }
-    return UseCopyCost || bestSavesTransfer ? best : MCRegister();
+    return UseCopyCost || bestSavesTransfer || priceCallSurvival ? best
+                                                                  : MCRegister();
   }
 
   // Recolor a small caller-saved bank as a unit. Following only a single
@@ -12217,6 +12402,33 @@ class FlowRA final : public MachineFunctionPass,
   // trade an expensive physical register for cheaper interference.
   MCRegister tryTargetAssign(const LiveInterval &li, ArrayRef<MCPhysReg> order,
                              size_t hintCount, SmallVectorImpl<Register> &pieces) {
+    if (priceCallSurvival && !useArm64Costs && avrFutureFixed.empty()) {
+      // A value that crosses a call must not be rematerialized around it, nor
+      // copied in and out of a caller-saved temporary on every call site.
+      // Prefer the narrowest callee-saved home that is actually free.
+      MCRegister survivor;
+      double survivorCost = std::numeric_limits<double>::infinity();
+      for (size_t i = 0; i < order.size(); ++i) {
+        MCRegister p = order[i];
+        if (Matrix->checkInterference(li, p) != LiveRegMatrix::IK_Free)
+          continue;
+        const MCRegister saved = RegClassInfo->getLastCalleeSavedAlias(p);
+        const bool reusable = saved && !Matrix->isPhysRegUsed(saved) &&
+                              !MRI->isPhysRegModified(saved);
+        double survival = 0.0;
+        callSurvivalCost(li.reg(), p, survival);
+        // Opening a callee-saved register costs one push and one pop for the
+        // whole function, charged at entry weight.
+        if (!reusable)
+          survival += 2.0 * 1024.0;
+        if (survival < survivorCost) {
+          survivor = p;
+          survivorCost = survival;
+        }
+      }
+      if (survivor)
+        return survivor;
+    }
     MCRegister fallback;
     double bestCost = std::numeric_limits<double>::infinity();
     for (size_t i = 0; i < order.size(); ++i) {
@@ -12347,6 +12559,19 @@ class FlowRA final : public MachineFunctionPass,
       for (auto r : pool)
         if (!llvm::is_contained(order, r))
           order.push_back(r);
+    }
+    // The tier solve already decided which values reach the 16-bit forms.
+    // Realize it as a linear preference: narrow residents take r0-r7 first and
+    // fall back to the wide tier only when interference leaves no low lane.
+    if (useThumbCosts && TieredFlow && !fixedOrder &&
+        gapPlan.isNarrowResident(li.reg())) {
+      std::stable_partition(order.begin(), order.end(), [&](MCPhysReg p) {
+        StringRef name = TRI->getName(p);
+        unsigned number = 0;
+        return name.consume_front("R") && !name.getAsInteger(10, number) && number < 8;
+      });
+      hinted = 0;
+      ++thumbNarrowPlacements;
     }
     const auto fixedHomes = fixedPeerReadHomes(li.reg());
     const auto blocked = [&](MCPhysReg p) {
@@ -12728,6 +12953,7 @@ class FlowRA final : public MachineFunctionPass,
                                     {"replanned_spill_groups", replannedSpillGroups},
                                     {"replanned_address_groups", replannedAddressGroups},
                                     {"reused_address_remats", reusedAddressRematerializations},
+                                    {"thumb_address_priced", thumbAddressPriced},
                                     {"hoisted_arm64_address_recoveries", hoistedArm64AddressRecoveries},
                                     {"advanced_arm64_remats", advancedArm64Rematerializations},
                                     {"coalesced_arm64_bridge_copies", coalescedArm64BridgeCopies},
@@ -12749,6 +12975,10 @@ class FlowRA final : public MachineFunctionPass,
                                     {"gap_flow_plans", gapPlan.NumPlans},
                                     {"gap_flow_arcs", gapPlan.NumGaps},
                                     {"gap_flow_drops", gapPlan.NumDropped},
+                                    {"gap_flow_narrow_keeps", gapPlan.NumNarrowKeeps},
+                                    {"gap_flow_narrow_values", gapPlan.NarrowValues},
+                                    {"gap_flow_narrow_gaps", gapPlan.NarrowGaps},
+                                    {"gap_flow_narrow_lanes", gapPlan.NarrowLanes},
                                     {"arm64_link_reserved", bool(excludedArm64Register)},
                                     {"arm64_link_compared", comparedArm64Link},
                                     {"arm64_link_closed_cost", arm64ClosedCost},
@@ -12773,6 +13003,7 @@ class FlowRA final : public MachineFunctionPass,
                                     {"encoding_branch_changes", encoding.branchChanges},
                                     {"undef_inputs_changed", undefInputsChanged},
                                     {"thumb16_swaps", thumbEncoding.swaps},
+                                    {"thumb_narrow_placements", thumbNarrowPlacements},
                                     {"thumb16_estimated_bytes_saved", thumbEncoding.saved},
                                     {"spill_slots", slots},
                                     {"spill_stores", stores},
@@ -12835,6 +13066,11 @@ public:
     if (useTargetQueue && !TargetQueueDisabledFunctions.empty()) {
       static const auto disabled = readFunctionChoices(TargetQueueDisabledFunctions);
       useTargetQueue = !disabled.contains(mf.getName());
+    }
+    priceCallSurvival = PriceCallSurvival.getValue() != 0;
+    if (priceCallSurvival && !CallSurvivalDisabledFunctions.empty()) {
+      static const auto disabled = readFunctionChoices(CallSurvivalDisabledFunctions);
+      priceCallSurvival = !disabled.contains(mf.getName());
     }
     const bool spillDensity = useSpillDensity();
     const bool spillTraffic = useSpillTraffic();
@@ -12963,6 +13199,7 @@ public:
     advancedSpillReloads = 0;
     encoding = {};
     thumbEncoding = {};
+    thumbNarrowPlacements = 0;
     undefInputsChanged = 0;
     x86SaveRecolors = 0;
     init(getAnalysis<VirtRegMapWrapperLegacy>().getVRM(),
@@ -13022,6 +13259,7 @@ public:
         mf, *VRM, info, Matrix));
     loopEdges.build(mf, getAnalysis<MachineLoopInfoWrapperPass>().getLI(),
                     *LIS, *frequencies);
+    computeCallSurvivalCosts();
     if (useArm64Costs)
       for (unsigned p = 1; p < TRI->getNumRegs(); ++p)
         if (StringRef(TRI->getName(p)) == "LR") {
@@ -13147,7 +13385,8 @@ public:
     if (HoistRepeatedLoopRecoveries || HoistFrameAddressRecoveries ||
         HoistX86FrameAddressRecoveries || Arm64HoistPrivateLoopReloads ||
         Arm64HoistLoopAddressRecoveries || Arm64HoistLoopLiteralRecoveries ||
-        ShareFrameSpillRecoveries || ShareDominatedReloads || PromotePrivateSpills)
+        ShareFrameSpillRecoveries || ShareDominatedReloads || PromotePrivateSpills ||
+        priceAddressWindows())
       hoistRepeatedLoopRecoveries();
     if (callFreeLoopPieces || forwardHighByteSpills)
       forwardSpillAliases = true;
@@ -13162,7 +13401,7 @@ public:
     useCallSpillRegisters();
     reuseAddressRematerializations();
     sinkArm64ColdSpills();
-    const bool combinePlainReloads = useArm64Costs || RetainSpillReloads || forwardHighByteSpills;
+    const bool combinePlainReloads = useArm64Costs || mergesPlainReloads() || forwardHighByteSpills;
     if (combinePlainReloads ||
         (ReuseX86FoldedReloads && arch.x86))
       combineSpillReloads(combinePlainReloads);

@@ -23,6 +23,28 @@
 #include <vector>
 
 namespace llvm::project_flow {
+// True when the instruction has a 16-bit form whose availability depends on
+// every explicit register operand living in r0-r7. This mirrors the opcode set
+// the post-assignment pricing pass understands, so the residency flow can tell
+// which values actually profit from the narrow register tier.
+inline bool thumbNarrowInterested(const MachineInstr &mi,
+                                  const TargetInstrInfo &tii) {
+  if (mi.isMetaInstruction() || mi.isBundled() || tii.isPredicated(mi))
+    return false;
+  if (mi.isFullCopy())
+    return true;
+  StringRef op = tii.getName(mi.getOpcode());
+  return StringSwitch<bool>(op)
+      .Cases({"t2LDRi12", "t2STRi12", "t2LDRHi12", "t2STRHi12", "t2LDRBi12",
+              "t2STRBi12"}, true)
+      .Case("t2CMPri", true)
+      .Cases({"t2ADDri", "t2SUBri", "t2ADDSri", "t2SUBSri"}, true)
+      .Cases({"t2LSLri", "t2LSRri", "t2ASRri", "t2MOVi", "t2MOVi16"}, true)
+      .Cases({"t2ADDrr", "t2SUBrr", "t2MUL", "t2EORrr", "t2ORRrr", "t2ANDrr",
+              "t2BICrr"}, true)
+      .Default(false);
+}
+
 class ThumbEncodingCosts {
 public:
   struct Result { unsigned swaps = 0, saved = 0; };
@@ -52,6 +74,7 @@ private:
   // Architectural register numbers are used only for Thumb encoding costs.
   // All allocation, alias and liveness queries use LLVM register IDs.
   static constexpr int Unknown = 15;
+
   std::array<MCRegister, 15> phys{};
   std::vector<int> physNumber, color;
   MCRegister flags;
@@ -60,6 +83,11 @@ private:
   std::vector<unsigned> allowed;
   std::vector<SmallVector<unsigned, 4>> uses;
   std::vector<Term> terms;
+  // Number of calls each value lives across. Moving such a value into r0-r7
+  // buys a 16-bit encoding but forces a store/load around every call, which
+  // the byte model alone cannot see. The count is the evidence the swap test
+  // needs to reject that trade.
+  std::vector<double> callCrossings;
   Result result;
   bool shortStack;
 
@@ -71,7 +99,7 @@ private:
         tri(*f.getSubtarget().getRegisterInfo()), tii(*f.getSubtarget().getInstrInfo()), frequencies(bf),
         priceImmediates(immediates), loops(li), immediateDepth(depth),
         physNumber(tri.getNumRegs(), Unknown), color(mri.getNumVirtRegs(), Unknown),
-        allowed(color.size(), 0), uses(color.size()) {
+        allowed(color.size(), 0), uses(color.size()), callCrossings(color.size(), 0.0) {
     auto &frame = mf.getFrameInfo();
     const auto *lowering = mf.getSubtarget().getFrameLowering();
     // PEI may still add callee saves, padding, or choose a frame pointer.
@@ -200,8 +228,9 @@ private:
             if (!priceImmediate && move)
               continue;
             const auto &imm = mi.getOperand(shift ? 2 : 1);
-            if (imm.isImm() && (shift ? isUInt<5>(imm.getImm()) : isUInt<8>(imm.getImm())) &&
-                llvm::none_of(tri.regunits(flags), [&](MCRegUnit unit) {
+            if (!imm.isImm() || (shift ? !isUInt<5>(imm.getImm()) : !isUInt<8>(imm.getImm())))
+              continue;
+            if (llvm::none_of(tri.regunits(flags), [&](MCRegUnit unit) {
                   return lis.getRegUnit(unit).liveAt(lis.getInstructionIndex(mi).getRegSlot());
                 }))
               addTerm(Low, mi, shift ? 2 : 1);
@@ -247,6 +276,19 @@ private:
         continue;
       color[i] = n;
       ++users[n];
+      if (!lis.hasInterval(v) || lis.getInterval(v).empty())
+        continue;
+      const LiveInterval &range = lis.getInterval(v);
+      for (const auto &bb : mf)
+        for (const auto &mi : bb) {
+          if (!mi.isCall() || mi.isInlineAsm())
+            continue;
+          const SlotIndex at = lis.getInstructionIndex(mi);
+          if (!at.isValid() || !range.liveAt(at.getRegSlot()))
+            continue;
+          callCrossings[i] +=
+              frequencies ? frequencies->getBlockFreqRelativeToEntryBlock(&bb) : 1.0;
+        }
       for (const MachineOperand &operand : mri.reg_nodbg_operands(v)) {
         const auto &mi = *operand.getParent();
         if (mi.isInlineAsm() || mi.isBundled())
@@ -315,6 +357,27 @@ private:
     }
     if (highAfter && !highBefore)
       return false;
+    // r0-r7 is also the tier the allocator needs as short-lived scratch. A
+    // value that stays live across blocks takes that scratch away from the
+    // surrounding code, which then spills -- a cost this byte model cannot see.
+    // Multi-block values therefore stay out of the low tier.
+    //
+    // The same applies to a single-block value that survives a call: r0-r3 and
+    // r12 are caller-saved, so the low tier would write it to the stack around
+    // every call. A register move is cheap; a store plus reload is not, and the
+    // halfword count alone cannot express that difference.
+    for (unsigned i : component) {
+      const int source = color[i];
+      const int dest = source == a ? b : a;
+      if (!(source >= 8 && dest < 8))
+        continue;
+      if (callCrossings[i] > 0.0)
+        return false;
+      auto &interval = lis.getInterval(Register::index2VirtReg(i));
+      if (interval.empty() || interval.hasSubRanges() ||
+          !lis.intervalIsInOneMBB(interval))
+        return false;
+    }
     llvm::sort(touched);
     touched.erase(std::unique(touched.begin(), touched.end()), touched.end());
     auto cost = [&]() {

@@ -19,9 +19,11 @@ def prepare_driver(prefix):
     native = HERE / "native"
     tools = native / "tools"
     sources = [native / "AArch64AssemblyCost.cpp", tools / "ToolProcess.cpp",
-               tools / "AArch64Placement.cpp", tools / "flow-native-compile.cpp",
+               tools / "StaticCost.cpp", tools / "AArch64Placement.cpp",
+               tools / "ThumbPlacement.cpp",
+               tools / "flow-native-compile.cpp",
                *sorted((native / "avr").glob("*.cpp"))]
-    headers = [native / "AArch64AssemblyCost.h", tools / "ToolProcess.h", tools / "AArch64Placement.h",
+    headers = [native / "AArch64AssemblyCost.h", *sorted(tools.glob("*.h")),
                *sorted((native / "avr").glob("*.h"))]
     compiler = shutil.which(os.environ.get("CXX", "c++"))
     if not compiler:
@@ -42,7 +44,9 @@ def prepare_driver(prefix):
     folder.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=folder) as scratch:
         output = Path(scratch) / binary.name
-        subprocess.run([compiler, "-std=c++17", "-O2", "-idirafter", prefix / "include",
+        # libLLVM is built with NDEBUG. MCSchedClassDesc changes layout when
+        # assertions are on, so the driver must match the library exactly.
+        subprocess.run([compiler, "-std=c++17", "-O2", "-DNDEBUG", "-idirafter", prefix / "include",
                         "-L", prefix / "lib", f"-Wl,-rpath,{prefix / 'lib'}", *sources,
                         "-lLLVM", "-o", output], check=True)
         output.replace(binary)
