@@ -9,6 +9,42 @@ The local release tag is `h533-c6-20261213.1`. The frozen driver is `2d71bee68e1
 
 A draw includes both endpoints of ±1%. The cap is an observation for these workloads. It is checked per task against Greedy using unrounded counts. BEEBS `ud` used fewer cycles on both boards. The only exclusion was H533 TACLeBench `mpeg2`, which exceeded SRAM by 11,080 bytes during the Greedy link at normal `-O3`. C6 ran the full TACLeBench suite.
 
+## Held-out LNT results
+
+With the same frozen driver (`2d71bee68e11`) and `-O3` presets, Flow used **1.554% fewer cycles on H533** and **2.268% fewer on C6** by geometric mean across 13 [LLVM SingleSource programs](https://github.com/llvm/llvm-test-suite/tree/ab7aa81acb00cb8da5fb27c73bc6f50e2d42eb80/SingleSource/Benchmarks). Both allocators passed every output check. On each board, two programs exceeded the +3% slowdown threshold.
+
+| Board | Validated | Win / Draw / Loss | Geometric mean vs Greedy | Worst | Above +3% |
+|---|---:|---:|---:|---:|---:|
+| H533 | 13 / 13 | 4 / 7 / 2 | −1.554% | +3.627% | 2 |
+| C6 | 13 / 13 | 5 / 6 / 2 | −2.268% | +4.472% | 2 |
+
+These programs were reserved for testing and excluded from allocator tuning and the development totals above. Each case used a fresh Greedy baseline with four captures in Greedy, Flow, Flow, Greedy order and 12 samples per capture. The draw range is ±1%, inclusive.
+
+<details>
+<summary>All 13 programs and measurement IDs</summary>
+
+The counts are cycles per window. Negative changes favor Flow. The Stanford programs use their default workloads. The suffix on each Shootout program gives its repetition count.
+
+| Program | H533 Greedy → Flow | H533 change | C6 Greedy → Flow | C6 change |
+|---|---:|---:|---:|---:|
+| `stanford-intmm` | 5,416,181 → 5,064,992 | −6.484% | 3,759,266 → 3,262,598 | −13.212% |
+| `stanford-bubblesort` | 82,937,426 → 85,945,941 | **+3.627%** | 109,260,780 → 114,146,481 | **+4.472%** |
+| `stanford-oscar` | 137,070,141 → 137,011,829 | −0.043% | 246,212,487 → 244,059,427 | −0.874% |
+| `stanford-perm` | 161,572,358 → 161,572,389 | +0.00002% | 184,000,018 → 184,000,018 | 0.000% |
+| `stanford-puzzle` | 656,614,826 → 636,348,220 | −3.087% | 652,695,617 → 654,161,917 | +0.225% |
+| `stanford-queens` | 77,201,178 → 75,011,446 | −2.836% | 103,128,643 → 101,488,743 | −1.590% |
+| `stanford-quicksort` | 102,853,284 → 106,461,289 | **+3.508%** | 100,364,419 → 96,406,470 | −3.944% |
+| `stanford-realmm` | 123,238,142 → 123,186,755 | −0.042% | 213,239,567 → 212,110,298 | −0.530% |
+| `stanford-towers` | 109,332,864 → 108,514,041 | −0.749% | 124,419,542 → 123,777,543 | −0.516% |
+| `shootout-lists-n200` | 1,557,032 → 1,555,432 | −0.103% | 3,665,770 → 3,150,571 | −14.054% |
+| `shootout-matrix-n1000` | 6,785,085 → 5,967,434 | −12.051% | 4,989,148 → 5,185,580 | **+3.937%** |
+| `shootout-objinst-n10000` | 3,782,161 → 3,782,153 | −0.00021% | 5,682,453 → 5,602,435 | −1.408% |
+| `shootout-sieve-n128` | 56,208,233 → 55,719,658 | −0.869% | 23,000,761 → 23,000,761 | 0.000% |
+
+The local test runs on 2026-12-13 were `20261213-104605-h533-e010b65355` (H533) and `20261213-104610-c6-23394c9c91` (C6). The LNT adapter and raw captures are external to this release.
+
+</details>
+
 ## Standalone H533 and C6 compilation
 
 [compile.py](compile.py) compiles one C file without a board. The checkout contains the [sample kernels](kernels/kernels.c), [preset lists](driver/presets.json), LLVM 24 SDK and the exact [Flow plugin](reproduction/flow.dylib) used for the board experiments. Run the following commands from the root of this release on Apple silicon macOS with Homebrew zstd and Python 3.11 or newer.
