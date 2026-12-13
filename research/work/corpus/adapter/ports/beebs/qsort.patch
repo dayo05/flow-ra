@@ -1,0 +1,27 @@
+--- a/qsort.c
++++ b/qsort.c
+@@ -73,7 +73,8 @@
+ #define M 7
+ #define NSTACK 50
+ 
+-float arr[20] = {
++/* The original Numerical Recipes routine indexes elements 1 through 20. */
++float arr[21] = { 0,
+   5, 4, 10.3, 1.1, 5.7, 100, 231, 111, 49.5, 99,
+   10, 150, 222.22, 101, 77, 44, 35, 20.54, 99.99, 88.88
+ };
+@@ -144,4 +145,13 @@
+   return 0;
+ }
+ 
+-
++int verify_benchmark(int value)
++{
++    static const float sorted[] = {
++        1.1f, 4, 5, 5.7f, 10, 10.3f, 20.54f, 35, 44, 49.5f,
++        77, 88.88f, 99, 99.99f, 100, 101, 111, 150, 222.22f, 231
++    };
++    for (unsigned i = 0; i < sizeof(sorted) / sizeof(sorted[0]); ++i)
++        if (arr[i+1] != sorted[i]) return 0;
++    return value == 0;
++}

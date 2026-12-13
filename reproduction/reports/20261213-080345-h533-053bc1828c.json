@@ -1,0 +1,170 @@
+{
+  "arch": "h533",
+  "unit": "cycles/window",
+  "source": "/Users/dayo/RA/results/20261213-080345-h533-053bc1828c",
+  "status": "complete",
+  "error": null,
+  "rows": [
+    {
+      "case": "aha-mont64",
+      "greedy": 4545941,
+      "flow": 4674345,
+      "delta_pct": 2.8245857128370133
+    },
+    {
+      "case": "crc32",
+      "greedy": 4355094,
+      "flow": 4355094,
+      "delta_pct": 0.0
+    },
+    {
+      "case": "depthconv",
+      "greedy": 2917443,
+      "flow": 2776489,
+      "delta_pct": -4.831422584777146
+    },
+    {
+      "case": "edn",
+      "greedy": 2264567,
+      "flow": 2236389,
+      "delta_pct": -1.2442996828974318
+    },
+    {
+      "case": "huffbench",
+      "greedy": 2674277,
+      "flow": 2729200,
+      "delta_pct": 2.053751350364985
+    },
+    {
+      "case": "matmult-int",
+      "greedy": 1854812,
+      "flow": 1839412,
+      "delta_pct": -0.8302728254939051
+    },
+    {
+      "case": "md5sum",
+      "greedy": 2559999,
+      "flow": 2490770,
+      "delta_pct": -2.704258868851117
+    },
+    {
+      "case": "nettle-aes",
+      "greedy": 3202337,
+      "flow": 2816871,
+      "delta_pct": -12.03702171258053
+    },
+    {
+      "case": "nettle-sha256",
+      "greedy": 3601348,
+      "flow": 3508621,
+      "delta_pct": -2.574785885729458
+    },
+    {
+      "case": "nsichneu",
+      "greedy": 3097298,
+      "flow": 3096066,
+      "delta_pct": -0.039776605286290234
+    },
+    {
+      "case": "picojpeg",
+      "greedy": 2723593,
+      "flow": 2771348,
+      "delta_pct": 1.753382388631497
+    },
+    {
+      "case": "qrduino",
+      "greedy": 3071714,
+      "flow": 3079609,
+      "delta_pct": 0.2570226264554609
+    },
+    {
+      "case": "sglib-combined",
+      "greedy": 3395663,
+      "flow": 3454529,
+      "delta_pct": 1.733564255345721
+    },
+    {
+      "case": "slre",
+      "greedy": 3468558,
+      "flow": 3544189,
+      "delta_pct": 2.180473845327069
+    },
+    {
+      "case": "statemate",
+      "greedy": 3579803,
+      "flow": 3579803,
+      "delta_pct": 0.0
+    },
+    {
+      "case": "tarfind",
+      "greedy": 2301127,
+      "flow": 2262853,
+      "delta_pct": -1.6632719532646445
+    },
+    {
+      "case": "ud",
+      "greedy": 1103185,
+      "flow": 1126383,
+      "delta_pct": 2.1028204698214648
+    },
+    {
+      "case": "wikisort",
+      "greedy": 1470236,
+      "flow": 1432140,
+      "delta_pct": -2.5911486319203147
+    },
+    {
+      "case": "xgboost",
+      "greedy": 3871774,
+      "flow": 3537845,
+      "delta_pct": -8.624702784821636
+    }
+  ],
+  "excluded": {},
+  "count": 19,
+  "measured": 19,
+  "greedy_mean": 2950461.5263157897,
+  "flow_mean": 2911155.5789473685,
+  "mean_pct": -1.2755453098336453,
+  "geo_pct": -1.3489837996887992,
+  "best": [
+    {
+      "case": "nettle-aes",
+      "greedy": 3202337,
+      "flow": 2816871,
+      "delta_pct": -12.03702171258053
+    },
+    {
+      "case": "xgboost",
+      "greedy": 3871774,
+      "flow": 3537845,
+      "delta_pct": -8.624702784821636
+    },
+    {
+      "case": "depthconv",
+      "greedy": 2917443,
+      "flow": 2776489,
+      "delta_pct": -4.831422584777146
+    }
+  ],
+  "worst": [
+    {
+      "case": "aha-mont64",
+      "greedy": 4545941,
+      "flow": 4674345,
+      "delta_pct": 2.8245857128370133
+    },
+    {
+      "case": "slre",
+      "greedy": 3468558,
+      "flow": 3544189,
+      "delta_pct": 2.180473845327069
+    },
+    {
+      "case": "ud",
+      "greedy": 1103185,
+      "flow": 1126383,
+      "delta_pct": 2.1028204698214648
+    }
+  ]
+}

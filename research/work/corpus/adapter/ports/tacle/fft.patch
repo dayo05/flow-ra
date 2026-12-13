@@ -1,0 +1,33 @@
+--- a/fft.c
++++ b/fft.c
+@@ -227,8 +227,6 @@
+ {
+   float man, t_val, frac, m, exponent = NUMBER_OF_BITS;
+   int rnd_val;
+-  unsigned long int_val;
+-  unsigned long pm_val;
+ 
+   m = fft_exp2f( exponent + 1 )  - 1;
+ 
+@@ -241,10 +239,7 @@
+     rnd_val = 1;
+     if ( frac < 0.5f ) rnd_val = 0;
+   }
+-  int_val = man + rnd_val;
+-
+-  pm_val = int_val ;
+-  return ( ( int ) ( pm_val ) ) ;
++  return (int)(man + rnd_val);
+ }
+ 
+ 
+@@ -290,7 +285,8 @@
+   /* avoid constant propagation of input values */
+   for ( i = 0; i < 2*N_FFT; i++) {
+     fft_input_data[i] += x;
+-    fft_twidtable[i] += x;
++    if (i < (int)(sizeof(fft_twidtable) / sizeof(fft_twidtable[0])))
++      fft_twidtable[i] += x;
+   }
+   
+ }

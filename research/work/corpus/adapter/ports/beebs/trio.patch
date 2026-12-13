@@ -1,0 +1,38 @@
+--- a/trio_test.c
++++ b/trio_test.c
+@@ -27,19 +27,29 @@
+ #define SCALE_FACTOR    (REPEAT_FACTOR >> 0)
+ 
+ #ifdef TRIO_SNPRINTF
++#include <string.h>
++static char output[5][50];
++
+ int
+ benchmark (void)
+ {
+-  char output[50];
+ 
+-  trio_snprintf(output, 50, "%d", 123);
+-  trio_snprintf(output, 50, "%ld", 123);
+-  trio_snprintf(output, 50, "%5d", 123);
+-  trio_snprintf(output, 50, "%05x", 123);
+-  trio_snprintf(output, 50, "%*d", 5, 10);
++  trio_snprintf(output[0], sizeof(output[0]), "%d", 123);
++  trio_snprintf(output[1], sizeof(output[1]), "%ld", 123L);
++  trio_snprintf(output[2], sizeof(output[2]), "%5d", 123);
++  trio_snprintf(output[3], sizeof(output[3]), "%05x", 123u);
++  trio_snprintf(output[4], sizeof(output[4]), "%*d", 5, 10);
+ 
+   return 0;
+ }
++int verify_benchmark(int status)
++{
++  static const char *const expected[] = {"123", "123", "  123", "0007b", "   10"};
++  for (unsigned i = 0; i < 5; ++i)
++    if (strcmp(output[i], expected[i]) != 0) return 0;
++  return status == 0;
++}
++
+ #elif TRIO_SSCANF
+ 
+ /* Global variables, so calls in BENCHMARK are not optimised away.  */

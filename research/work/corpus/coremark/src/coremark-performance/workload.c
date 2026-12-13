@@ -1,0 +1,8 @@
+#define COREMARK_DATA_BYTES 0x07d0
+#define COREMARK_SEED 0
+#define COREMARK_STEP 0x0066
+#define COREMARK_FINAL_CRC 0x8799
+#define COREMARK_LIST_CRC 0xe714
+#define COREMARK_MATRIX_CRC 0x1fd7
+#define COREMARK_STATE_CRC 0x8e3a
+#include "harness.inc"

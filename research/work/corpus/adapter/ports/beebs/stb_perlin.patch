@@ -1,0 +1,10 @@
+--- a/stb_perlin.c
++++ b/stb_perlin.c
+@@ -212,3 +212,7 @@
+     return ret;
+ }
+ 
++int verify_benchmark(int value)
++{
++    return value == 0;
++}

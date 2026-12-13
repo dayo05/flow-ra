@@ -1,0 +1,98 @@
+{
+  "arch": "h533",
+  "unit": "cycles/window",
+  "source": "/Users/dayo/RA/results/20261213-053154-h533-cc0f10c763",
+  "status": "complete",
+  "error": null,
+  "rows": [
+    {
+      "case": "ud",
+      "greedy": 196215,
+      "flow": 192757,
+      "delta_pct": -1.7623525214688018
+    },
+    {
+      "case": "ludcmp",
+      "greedy": 186218,
+      "flow": 191730,
+      "delta_pct": 2.9599716461351733
+    },
+    {
+      "case": "minver",
+      "greedy": 227859,
+      "flow": 226023,
+      "delta_pct": -0.8057614577436034
+    },
+    {
+      "case": "matmult-int",
+      "greedy": 189823,
+      "flow": 180823,
+      "delta_pct": -4.741258962296458
+    },
+    {
+      "case": "edn",
+      "greedy": 196355,
+      "flow": 193030,
+      "delta_pct": -1.69336151358509
+    },
+    {
+      "case": "fdct",
+      "greedy": 4034579,
+      "flow": 4198419,
+      "delta_pct": 4.060894581565999
+    },
+    {
+      "case": "ndes",
+      "greedy": 186138,
+      "flow": 191899,
+      "delta_pct": 3.0950155261150414
+    }
+  ],
+  "excluded": {},
+  "count": 7,
+  "measured": 7,
+  "greedy_mean": 745312.4285714285,
+  "flow_mean": 767811.5714285715,
+  "mean_pct": 0.15902104267460868,
+  "geo_pct": 0.11340811962614004,
+  "best": [
+    {
+      "case": "matmult-int",
+      "greedy": 189823,
+      "flow": 180823,
+      "delta_pct": -4.741258962296458
+    },
+    {
+      "case": "ud",
+      "greedy": 196215,
+      "flow": 192757,
+      "delta_pct": -1.7623525214688018
+    },
+    {
+      "case": "edn",
+      "greedy": 196355,
+      "flow": 193030,
+      "delta_pct": -1.69336151358509
+    }
+  ],
+  "worst": [
+    {
+      "case": "fdct",
+      "greedy": 4034579,
+      "flow": 4198419,
+      "delta_pct": 4.060894581565999
+    },
+    {
+      "case": "ndes",
+      "greedy": 186138,
+      "flow": 191899,
+      "delta_pct": 3.0950155261150414
+    },
+    {
+      "case": "ludcmp",
+      "greedy": 186218,
+      "flow": 191730,
+      "delta_pct": 2.9599716461351733
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+(version 1)
+(deny default)
+(import "system.sb")
+
+; Compilers, LLVM plugins and the board runner inherit the same policy.
+(allow file-read* file-map-executable process-exec process-fork sysctl-read)
+(allow signal (target same-sandbox))
+(allow file-write*
+    (subpath (param "BUILD"))
+    (subpath (param "RESULTS"))
+    (subpath (param "SCRATCH"))
+    (literal (param "BUILD_LOCK")))
+
+(if (equal? (param "EVALUATE") "1")
+    (begin
+        (allow process-info-listpids process-info-pidinfo)
+        (allow mach-lookup (global-name "com.apple.sysmond"))
+        (allow file-write* (literal "/private/tmp/llvm-ra-h533.lock")
+                           (literal "/private/tmp/llvm-ra-c6.lock"))
+        (allow iokit-open
+            (iokit-user-client-class "IOUSBDeviceUserClientV2")
+            (iokit-user-client-class "IOUSBInterfaceUserClientV2")
+            (iokit-user-client-class "IOUSBInterfaceUserClientV3"))))

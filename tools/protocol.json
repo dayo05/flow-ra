@@ -1,0 +1,23 @@
+{
+  "ra": "6183428a6fd039f0bbadfe1ab5b2c7f27e795617784d2af13a1e7b9224e556cc",
+  "research/work/corpus/adapter": "fecbe4e9ddb7fe850876749b069e2df7e1291f77a4af25c35cad153f2e04d753",
+  "research/work/corpus/beebs/configure.ac": "0d89718d9a26fe5563b4fe1b96b6557e3420656fcf23d2e4241fc4727f0cbd27",
+  "research/work/corpus/beebs/include": "7eac1cc471bdc94faf6d90534090490205b36752f94cc9fc878a130933f702db",
+  "research/work/corpus/beebs/src": "9cc5463980bc13a8ec2598aacbaf844d133c688d9a4a9cf6ca6c76a300ee61a5",
+  "research/work/corpus/board_lock.py": "7bb255cdd4bcf90c0e629b2e3988edddbbcc1eb31ce2a36ad718c901c787f933",
+  "research/work/corpus/build_campaign.py": "f001949708b2ae0d4a65290b7a5175f233f4b7d5d8872326f61befb1c526e6e4",
+  "research/work/corpus/build_tacle.py": "13f5b38d0eab4e7e319251a03a62f709f68e3431c75e2ab029afb8a1d62d94f3",
+  "research/work/corpus/coremark/src": "418e7f16e4691774eb9b48e48b0d13d6b7b99d3c71bed5d41eb33718a1a2b028",
+  "research/work/corpus/link_embench.py": "f7cb2ce2848a0d9bdd2f671304c0dec85a70b63017d76715a0b56be561e19f66",
+  "research/work/corpus/measure_campaign.py": "ae9938cc3a6cdae52f4b90dd1fbcdea6a143d10a1fa2ef2370f55caa16178c21",
+  "research/work/corpus/tacle/bench": "727136caa7d9e0ef7f921afdf5ae147a07c43be7bbf08002d45a3f857de45c02",
+  "research/work/ra-publication/embedded/h533-start.S": "5229abe004dc431fd4a8963ec23899b855ee5c413e2defa17a73937f3c0d1816",
+  "research/work/ra-publication/embedded/memory.c": "ac1ff42c839d8159b70b9ac155592d9904a103497e8fcf49f207917d1a6e6149",
+  "research/work/ra-publication/embench-iot/src": "7231ddff32cfa2ee9553aee4b5f0725928d45d94d6e0c37bb832c5b077e5657d",
+  "research/work/ra-publication/embench-iot/support": "fe295610fffd7ac7b3fcccfbc946d3b0114acbaaada1938e4961d810fdfd86cc",
+  "research/work/ra-publication/expanded-mcu/rv32-runtime/libc.a": "2f9be26353aff0e1fec3409ee0c8f01da1df5d0d10a4ec042cef7d94c3f70b92",
+  "tools/protocol.py": "98e4a1b0f19f321b07ac6b08bcddd28e7a26748351c0ba86e9e565d4cecbe988",
+  "tools/ra.py": "4f1cde55933cfd14c230baae99f59dc6ac14a28006e80acd0ae1ffcc6eab0456",
+  "tools/ra_progress.py": "4c68f7e9dd2eea7202ad71f8c842df49c7c4a6dcd2955df0ab1cbde92ee22a51",
+  "tools/ra_report.py": "7ba703e0693d30ed6cb2420a8903897f0f99c70e3769c1386a1ecbfee31cd5fc"
+}

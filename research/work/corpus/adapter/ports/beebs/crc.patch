@@ -1,0 +1,19 @@
+--- a/crc.c
++++ b/crc.c
+@@ -149,10 +149,12 @@
+   i2=icrc(i1,n+2,(short)0,1);
+ 
+   /* Silence compiler warning about unused variables.  */
+-  (void) i2;
++  
+ 
+-  return 0;
++  return (int)i2;
+ }
+ 
+-
+-
++int verify_benchmark(int value)
++{
++    return value == 61727;
++}

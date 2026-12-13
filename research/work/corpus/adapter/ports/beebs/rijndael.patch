@@ -1,0 +1,33 @@
+--- a/aesxam.c
++++ b/aesxam.c
+@@ -165,12 +165,15 @@
+ 
+ char *presetkey="ABCDEF1234567890ABCDEF1234567890";
+ 
+-int benchmark()
++static byte encoutbuf[16], decoutbuf[16];
++
++int
++benchmark()
+ {
+    char    *cp=0, ch=0;
+    byte key[32]={0};
+    int     i=0, by=0, key_len=0, err=0;
+-   byte    encoutbuf[16], decoutbuf[16];
++
+ 
+    {
+       aes     ctx = {0};
+@@ -223,3 +226,12 @@
+ 
+ 
+ /* vim: set ts=3 sw=3 et: */
++
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    h = ra_output_bytes(h, &encoutbuf, sizeof(encoutbuf));
++    h = ra_output_bytes(h, &decoutbuf, sizeof(decoutbuf));
++    return h;
++}

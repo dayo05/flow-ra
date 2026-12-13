@@ -1,0 +1,50 @@
+--- a/miniz_b.c
++++ b/miniz_b.c
+@@ -39,23 +39,19 @@
+ unsigned char tocompress[1200];
+ unsigned char compressed[1200];
+ 
+-int benchmark()
++int benchmark(void)
+ {
+-	volatile int cnt=0;
+-	int len = strlen(text);
+-	unsigned long slen, dlen;
+-
+-	dlen = 1200;
+-	mz_compress2(compressed, &dlen, (const unsigned char *) text, len, 1);
+-	slen = 1200;
+-	mz_uncompress(tocompress, &slen, compressed, dlen);
+-
+-	dlen = 1200;
+-	mz_compress2(compressed, &dlen, (const unsigned char *) text, len, 7);
+-	slen = 1200;
+-	mz_uncompress(tocompress, &slen, compressed, dlen);
+-
+-	return cnt;
+-
++    unsigned long len = strlen(text);
++    for (int level = 1; level <= 7; level += 6) {
++        unsigned long packed = sizeof(compressed), unpacked = sizeof(tocompress);
++        if (mz_compress2(compressed, &packed, (const unsigned char *)text, len, level) != 0 ||
++            mz_uncompress(tocompress, &unpacked, compressed, packed) != 0 || unpacked != len)
++            return 1;
++    }
++    return 0;
+ }
+ 
++int verify_benchmark(int result)
++{
++    return result == 0 && memcmp(tocompress, text, strlen(text)) == 0;
++}
+--- a/miniz.c
++++ b/miniz.c
+@@ -790,7 +790,7 @@
+ // ------------------- Low-level Compression API Definitions
+ 
+ // Set TDEFL_LESS_MEMORY to 1 to use less memory (compression will be slightly slower, and raw/dynamic blocks will be output more frequently).
+-#define TDEFL_LESS_MEMORY 0
++#define TDEFL_LESS_MEMORY 1
+ 
+ // tdefl_init() compression flags logically OR'd together (low 12 bits contain the max. number of probes per dictionary search):
+ // TDEFL_DEFAULT_MAX_PROBES: The compressor defaults to 128 dictionary probes per dictionary search. 0=Huffman only, 1=Huffman+LZ (fastest/crap compression), 4095=Huffman+LZ (slowest/best compression).

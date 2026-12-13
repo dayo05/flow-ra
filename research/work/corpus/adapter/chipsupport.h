@@ -1,0 +1,3 @@
+#ifndef BEEBS_CHIPSUPPORT_H
+#define BEEBS_CHIPSUPPORT_H
+#endif

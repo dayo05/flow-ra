@@ -1,0 +1,98 @@
+{
+  "arch": "c6",
+  "unit": "cycles/window",
+  "source": "/Users/dayo/RA/results/20261213-053154-c6-6268dca49d",
+  "status": "complete",
+  "error": null,
+  "rows": [
+    {
+      "case": "ud",
+      "greedy": 196477,
+      "flow": 194642,
+      "delta_pct": -0.9339515566707535
+    },
+    {
+      "case": "ludcmp",
+      "greedy": 198825,
+      "flow": 198976,
+      "delta_pct": 0.07594618383000018
+    },
+    {
+      "case": "minver",
+      "greedy": 207915,
+      "flow": 207625,
+      "delta_pct": -0.13948007599259293
+    },
+    {
+      "case": "matmult-int",
+      "greedy": 176839,
+      "flow": 178636,
+      "delta_pct": 1.016178557897307
+    },
+    {
+      "case": "edn",
+      "greedy": 166878,
+      "flow": 161917,
+      "delta_pct": -2.972830450988151
+    },
+    {
+      "case": "fdct",
+      "greedy": 3393558,
+      "flow": 3225622,
+      "delta_pct": -4.948670392549648
+    },
+    {
+      "case": "ndes",
+      "greedy": 179252,
+      "flow": 179608,
+      "delta_pct": 0.1986030839265407
+    }
+  ],
+  "excluded": {},
+  "count": 7,
+  "measured": 7,
+  "greedy_mean": 645677.7142857143,
+  "flow_mean": 621003.7142857143,
+  "mean_pct": -1.1006006643638997,
+  "geo_pct": -1.1202171263886376,
+  "best": [
+    {
+      "case": "fdct",
+      "greedy": 3393558,
+      "flow": 3225622,
+      "delta_pct": -4.948670392549648
+    },
+    {
+      "case": "edn",
+      "greedy": 166878,
+      "flow": 161917,
+      "delta_pct": -2.972830450988151
+    },
+    {
+      "case": "ud",
+      "greedy": 196477,
+      "flow": 194642,
+      "delta_pct": -0.9339515566707535
+    }
+  ],
+  "worst": [
+    {
+      "case": "matmult-int",
+      "greedy": 176839,
+      "flow": 178636,
+      "delta_pct": 1.016178557897307
+    },
+    {
+      "case": "ndes",
+      "greedy": 179252,
+      "flow": 179608,
+      "delta_pct": 0.1986030839265407
+    },
+    {
+      "case": "ludcmp",
+      "greedy": 198825,
+      "flow": 198976,
+      "delta_pct": 0.07594618383000018
+    }
+  ]
+}

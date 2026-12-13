@@ -1,0 +1,15 @@
+--- a/ud.c
++++ b/ud.c
+@@ -192,4 +192,11 @@
+   return(0);
+ }
+ 
+-
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    h = ra_output_bytes(h, &x, sizeof(x));
++    h = ra_output_bytes(h, &chkerr, sizeof(chkerr));
++    return h;
++}

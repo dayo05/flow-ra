@@ -1,0 +1,39 @@
+--- a/powerwindow.c
++++ b/powerwindow.c
+@@ -611,3 +611,36 @@
+ 
+ 
+ 
++
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    h = ra_output_bytes(h, &powerwindow_PW_Control_DRV_Y.Out1, sizeof(powerwindow_PW_Control_DRV_Y.Out1));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_DRV_Y.Out2, sizeof(powerwindow_PW_Control_DRV_Y.Out2));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_DRV_Y.Out3, sizeof(powerwindow_PW_Control_DRV_Y.Out3));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_DRV_Y.Out4, sizeof(powerwindow_PW_Control_DRV_Y.Out4));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_DRV_Y.Out5, sizeof(powerwindow_PW_Control_DRV_Y.Out5));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_DRV_Y.Out6, sizeof(powerwindow_PW_Control_DRV_Y.Out6));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_DRV_Y.Out7, sizeof(powerwindow_PW_Control_DRV_Y.Out7));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_DRV_Y.Out8, sizeof(powerwindow_PW_Control_DRV_Y.Out8));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_DRV_Y.Out9, sizeof(powerwindow_PW_Control_DRV_Y.Out9));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_DRV_Y.Out10, sizeof(powerwindow_PW_Control_DRV_Y.Out10));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_DRV_Y.Out11, sizeof(powerwindow_PW_Control_DRV_Y.Out11));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_Front_Y.window_up, sizeof(powerwindow_PW_Control_PSG_Front_Y.window_up));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_Front_Y.window_down, sizeof(powerwindow_PW_Control_PSG_Front_Y.window_down));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_Front_Y.overcurrent, sizeof(powerwindow_PW_Control_PSG_Front_Y.overcurrent));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_Front_Y.pinch, sizeof(powerwindow_PW_Control_PSG_Front_Y.pinch));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_Front_Y.wake, sizeof(powerwindow_PW_Control_PSG_Front_Y.wake));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_BackL_Y.window_up, sizeof(powerwindow_PW_Control_PSG_BackL_Y.window_up));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_BackL_Y.window_down, sizeof(powerwindow_PW_Control_PSG_BackL_Y.window_down));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_BackL_Y.overcurrent, sizeof(powerwindow_PW_Control_PSG_BackL_Y.overcurrent));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_BackL_Y.pinch, sizeof(powerwindow_PW_Control_PSG_BackL_Y.pinch));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_BackL_Y.wake, sizeof(powerwindow_PW_Control_PSG_BackL_Y.wake));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_BackR_Y.window_up, sizeof(powerwindow_PW_Control_PSG_BackR_Y.window_up));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_BackR_Y.window_down, sizeof(powerwindow_PW_Control_PSG_BackR_Y.window_down));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_BackR_Y.overcurrent, sizeof(powerwindow_PW_Control_PSG_BackR_Y.overcurrent));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_BackR_Y.pinch, sizeof(powerwindow_PW_Control_PSG_BackR_Y.pinch));
++    h = ra_output_bytes(h, &powerwindow_PW_Control_PSG_BackR_Y.wake, sizeof(powerwindow_PW_Control_PSG_BackR_Y.wake));
++    return h;
++}

@@ -1,0 +1,62 @@
+{
+  "arch": "c6",
+  "unit": "cycles/window",
+  "source": "/Users/dayo/RA/results/20261213-092641-c6-cc4b4d23d7",
+  "status": "complete",
+  "error": null,
+  "rows": [
+    {
+      "case": "bitonic",
+      "greedy": 10317,
+      "flow": 10623,
+      "delta_pct": 2.9659784821169044
+    },
+    {
+      "case": "jfdctint",
+      "greedy": 2331,
+      "flow": 2400,
+      "delta_pct": 2.9601029601029616
+    },
+    {
+      "case": "mpeg2",
+      "greedy": 170941613,
+      "flow": 170495422,
+      "delta_pct": -0.2610195330261633
+    }
+  ],
+  "excluded": {},
+  "count": 3,
+  "measured": 3,
+  "greedy_mean": 56984753.666666664,
+  "flow_mean": 56836148.333333336,
+  "mean_pct": 1.8883539697312341,
+  "geo_pct": 1.8769374918277955,
+  "best": [
+    {
+      "case": "mpeg2",
+      "greedy": 170941613,
+      "flow": 170495422,
+      "delta_pct": -0.2610195330261633
+    }
+  ],
+  "worst": [
+    {
+      "case": "bitonic",
+      "greedy": 10317,
+      "flow": 10623,
+      "delta_pct": 2.9659784821169044
+    },
+    {
+      "case": "jfdctint",
+      "greedy": 2331,
+      "flow": 2400,
+      "delta_pct": 2.9601029601029616
+    },
+    {
+      "case": "mpeg2",
+      "greedy": 170941613,
+      "flow": 170495422,
+      "delta_pct": -0.2610195330261633
+    }
+  ]
+}

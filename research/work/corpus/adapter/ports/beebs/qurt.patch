@@ -1,0 +1,16 @@
+--- a/qurt.c
++++ b/qurt.c
+@@ -173,4 +173,12 @@
+   return 0;
+ }
+ 
+-
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    h = ra_output_bytes(h, &x1, sizeof(x1));
++    h = ra_output_bytes(h, &x2, sizeof(x2));
++    h = ra_output_bytes(h, &flag, sizeof(flag));
++    return h;
++}

@@ -1,0 +1,11 @@
+--- a/matrix1.c
++++ b/matrix1.c
+@@ -122,7 +122,7 @@
+ 	int checksum = 0;
+ 
+ 	  _Pragma( "loopbound min 100 max 100" )
+-	  for ( i = 0; i <= X*Z; i++ )
++	  for ( i = 0; i < X*Z; i++ )
+ 		  checksum += C[i];
+ 
+ 	  return ( checksum ==  1000 ? 0 : -1 );

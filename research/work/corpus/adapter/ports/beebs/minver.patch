@@ -1,0 +1,16 @@
+--- a/minver.c
++++ b/minver.c
+@@ -233,4 +233,12 @@
+   return 0;
+ }
+ 
+-
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    h = ra_output_bytes(h, &a_i, sizeof(a_i));
++    h = ra_output_bytes(h, &c, sizeof(c));
++    h = ra_output_bytes(h, &det, sizeof(det));
++    return h;
++}

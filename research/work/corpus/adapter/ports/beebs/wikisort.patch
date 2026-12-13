@@ -1,0 +1,16 @@
+--- a/wikisort.c
++++ b/wikisort.c
+@@ -726,3 +726,13 @@
+ 	return 0;
+ }
+ 
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    for (long i = 0; i < max_size; ++i) {
++        h = ra_output_bytes(h, &array1[i].value, sizeof(array1[i].value));
++        h = ra_output_bytes(h, &array1[i].index, sizeof(array1[i].index));
++    }
++    return h;
++}

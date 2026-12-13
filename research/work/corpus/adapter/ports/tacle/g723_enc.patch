@@ -1,0 +1,21 @@
+--- a/g723_enc.c
++++ b/g723_enc.c
+@@ -846,17 +846,15 @@
+   unsigned char   code;
+   int     resid;
+   int     in_coding;
+-  unsigned    *in_buf;
+   int     enc_bits;
+   int i = 0;
+ 
+   enc_bits = 3;
+   in_coding = AUDIO_ENCODING_ALAW;
+-  in_buf = ( unsigned * )&sample_short;
+ 
+   _Pragma( "loopbound min 256 max 256" )
+   for ( i = 0; i < 256; i++ ) {
+-    *in_buf = g723_enc_INPUT[i];
++    sample_short = (short)g723_enc_INPUT[i];
+     code = g723_enc_g723_24_encoder( sample_short, in_coding, &g723_enc_state );
+     resid = g723_enc_pack_output( code, enc_bits );
+   }

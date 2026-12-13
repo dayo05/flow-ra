@@ -1,0 +1,37 @@
+{
+  "/opt/homebrew/bin/python3": {
+    "resolved": "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/bin/python3.15",
+    "sha256": "6cc907e4a022fefc843bcd93954eaf5a2cbfc77a095640bfadeeed96154190c5"
+  },
+  "/opt/homebrew/bin/arm-none-eabi-gcc": {
+    "resolved": "/Applications/ArmGNUToolchain/15.2.rel1/arm-none-eabi/bin/arm-none-eabi-gcc",
+    "sha256": "1bc971726259e4b11e12dd2d97f5d89bf8a595667a5b08c423b8976b0c30d56f"
+  },
+  "/opt/homebrew/bin/riscv64-elf-gcc": {
+    "resolved": "/opt/homebrew/Cellar/riscv64-elf-gcc/16.2.0/bin/riscv64-elf-gcc",
+    "sha256": "7f4fda89eade577b790e882c30a3ba2334a50f628116420831ed16121863d45c"
+  },
+  "/opt/ST/STM32CubeCLT_1.21.0/st-arm-clang/bin/ld.lld": {
+    "resolved": "/opt/ST/STM32CubeCLT_1.21.0/st-arm-clang/bin/starm-lld",
+    "sha256": "dc0bc98e76eb0c4fffcc3749dd4ff3a5229454eb4a10c1fda0a79c223c6c7636"
+  },
+  "/opt/homebrew/opt/zstd/lib/libzstd.1.dylib": {
+    "resolved": "/opt/homebrew/Cellar/zstd/1.5.7_1/lib/libzstd.1.5.7.dylib",
+    "sha256": "e2847c4613b386683c234913ae3b7b04299254096caf7616e3b3cd9bb97a39ab"
+  },
+  "/usr/bin/c++": {
+    "resolved": "/usr/bin/c++",
+    "sha256": "ed6f5284033aa2aae6a58427c25ba3ab119947b40365627b24e5d51a4b70a1cd"
+  },
+  "/usr/bin/patch": {
+    "resolved": "/usr/bin/patch",
+    "sha256": "f76fb9a2175f06a9e939de0ffb444e413d0c492d7275cb9d1a28cfbb3857e57d"
+  },
+  "/usr/bin/sandbox-exec": {
+    "resolved": "/usr/bin/sandbox-exec",
+    "sha256": "10cf4a46a575e4747d2419cf343800db0d11ae6e6e9b8415998d3d8f336b2a92"
+  },
+  "/usr/local/bin/openocd": {
+    "sha256": "6442edcdf8e8166eb5a938f4496a3d91ab58edc5db634aa9b63ed8d308121db9"
+  }
+}

@@ -1,0 +1,54 @@
+--- a/fasta.c
++++ b/fasta.c
+@@ -103,6 +103,25 @@
+ /* It stops when the total number of characters printed is count. */
+ /* Between each WIDTH consecutive characters it prints a newline */
+ /* This function assumes that WIDTH <= strlen (s) + 1 */
++#include "ra_output.h"
++enum { SequenceSize = 10000 };
++static char ra_bases[SequenceSize];
++static size_t ra_length;
++
++static void write_bases(const char *bases, size_t length)
++{
++    if (length <= sizeof(ra_bases) - ra_length) {
++        memcpy(ra_bases + ra_length, bases, length);
++        ra_length += length;
++    }
++}
++
++int verify_benchmark(int result) { return result == 0 && ra_length == SequenceSize; }
++ra_output_word ra_benchmark_output(void)
++{
++    return ra_output_bytes(RA_OUTPUT_SEED, ra_bases, ra_length);
++}
++
+ static void repeat_fasta (char const *s, size_t count) {
+     size_t pos = 0;
+     size_t len = strlen (s);
+@@ -113,7 +132,8 @@
+      	size_t line = MIN(WIDTH, count);
+         /*fwrite_unlocked (s2 + pos,1,line,stdout);
+           putchar_unlocked ('\n'); */
+-     	pos += line;
++     	write_bases(s2 + pos, line);
++        pos += line;
+      	if (pos >= len) pos -= len;
+      	count -= line;
+     } while (count);
+@@ -143,13 +163,14 @@
+ 	} while (pos < line);
+ 	buf[line] = '\n';
+ 	/*fwrite_unlocked (buf, 1, line + 1, stdout);    */
+-	(void) buf; /* Silence compiler warning about unused 'buf'.  */
++	write_bases(buf, line);
+ 	count -= line;
+     } while (count);
+ }
+ 
+ int benchmark () {
+   const int n = 1000;
++    ra_length = 0;
+ 
+     static aminoacid_t iub[] = {
+ 	{ 0.27, 'a' },

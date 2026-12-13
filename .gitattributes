@@ -1,0 +1,4 @@
+* -text
+*.bin binary
+*.dylib binary
+*.a binary

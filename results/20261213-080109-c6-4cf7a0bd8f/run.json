@@ -1,0 +1,65 @@
+{
+  "protocol": "8e13d216209b654f84f379a2d2957d713be7f4c8633681f0d886511a040daf60",
+  "command": "eval",
+  "board": "c6",
+  "suite": "tacle",
+  "cases": [
+    "adpcm_enc",
+    "jfdctint"
+  ],
+  "llc_options": [],
+  "clang_options": [],
+  "flow_options": [
+    "-flow-ra-riscv-align-hot-targets=false"
+  ],
+  "status": "complete",
+  "progress": {
+    "processed": 2,
+    "case": "jfdctint",
+    "phase": "complete"
+  },
+  "driver": "718fc54128d403524e4e6180a752974be771dfda709b71ed26adc1679f9649a7",
+  "preset": "c6dy",
+  "allocator_options": [
+    "-flow-ra-commit-gaps",
+    "-flow-ra-loop-residency",
+    "-flow-ra-local-order",
+    "-flow-ra-target-priority",
+    "-flow-ra-evict-retry",
+    "-flow-ra-copy-cost",
+    "-flow-ra-repair",
+    "-flow-ra-loop-defer-all-hot-spills",
+    "-flow-ra-loop-group-distance=48",
+    "-flow-ra-loop-reload-lead=1",
+    "-flow-ra-loop-source-reload",
+    "-flow-ra-loop-retain-reloads",
+    "-flow-ra-loop-address-remat",
+    "-flow-ra-loop-literal-remat",
+    "-flow-ra-hoist-loop-recoveries",
+    "-flow-ra-cache-mutable-loop-spills",
+    "-flow-ra-write-back-loop-spills",
+    "-flow-ra-retain-spill-reloads",
+    "-flow-ra-stable-load",
+    "-flow-ra-recolor-reload-windows",
+    "-flow-ra-riscv-fetch-cost=18",
+    "-flow-ra-riscv-compact-depth=3",
+    "-flow-ra-riscv-align-hot-targets=false",
+    "-flow-ra-spill-reload-lead=1",
+    "-flow-ra-loop-carry",
+    "-flow-ra-loop-carry-min-frequency=8",
+    "-flow-ra-price-dynamic-spills"
+  ],
+  "plugin": "fa7711a6f887dbb3722545f4df0551030646906cb3f8b125f7265bfdd96aea20",
+  "sdk": "/Users/dayo/RA/research/work/toolchains/llvm-nightly-sdk",
+  "llc": "LLVM (http://llvm.org/):",
+  "measurement": {
+    "probe_session": "d748d1ad0622eeea4bd1c291b61b0313683b47ce39874a9dfbec3bda1b229852",
+    "openocd": "603615b073b51c9a099e68b4d2944a783a3aa3bbe55937ff5e9a9a9566e9ceff",
+    "workloads": "871cb02eeb50da075a96dd4ffbf7c39617536dca34352aabde50f790e19b1705",
+    "scripts": "8f3ecaa1a1681c3aa52525910799b4afa6d577e802fb14461ae1fbaa4de5f570",
+    "procedure": "2f94f1b6084a5d11ec59ccde4c537afdbf7f706d3d348edac72f19c58416ebf7",
+    "llc": "bf39a52ea7fd2ea53a4e97eeb02e5946f520245769a0bfcbca5210b18258f9d7",
+    "libllvm": "fb82781a3c3dabf6a79ccd48ad849a275bb0b163554f5f83ac18d8896895c8ac",
+    "board": "c6"
+  }
+}

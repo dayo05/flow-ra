@@ -1,0 +1,68 @@
+{
+  "arch": "c6",
+  "unit": "cycles/window",
+  "source": "/Users/dayo/RA/results/20261213-080041-c6-29c6708b65",
+  "status": "complete",
+  "error": null,
+  "rows": [
+    {
+      "case": "bs",
+      "greedy": 27223,
+      "flow": 28423,
+      "delta_pct": 4.408037321382663
+    },
+    {
+      "case": "miniz",
+      "greedy": 2582856,
+      "flow": 2657830,
+      "delta_pct": 2.902755709183946
+    },
+    {
+      "case": "stringsearch1",
+      "greedy": 198716,
+      "flow": 217371,
+      "delta_pct": 9.38776948006199
+    },
+    {
+      "case": "ud",
+      "greedy": 196477,
+      "flow": 194642,
+      "delta_pct": -0.9339515566707535
+    }
+  ],
+  "excluded": {},
+  "count": 4,
+  "measured": 4,
+  "greedy_mean": 751318,
+  "flow_mean": 774566.5,
+  "mean_pct": 3.9411527384894613,
+  "geo_pct": 3.8756216842061866,
+  "best": [
+    {
+      "case": "ud",
+      "greedy": 196477,
+      "flow": 194642,
+      "delta_pct": -0.9339515566707535
+    }
+  ],
+  "worst": [
+    {
+      "case": "stringsearch1",
+      "greedy": 198716,
+      "flow": 217371,
+      "delta_pct": 9.38776948006199
+    },
+    {
+      "case": "bs",
+      "greedy": 27223,
+      "flow": 28423,
+      "delta_pct": 4.408037321382663
+    },
+    {
+      "case": "miniz",
+      "greedy": 2582856,
+      "flow": 2657830,
+      "delta_pct": 2.902755709183946
+    }
+  ]
+}

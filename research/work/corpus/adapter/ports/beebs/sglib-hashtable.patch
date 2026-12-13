@@ -1,0 +1,11 @@
+--- a/hashtable.c
++++ b/hashtable.c
+@@ -88,4 +88,7 @@
+   return cnt;
+ }
+ 
+-
++int verify_benchmark(int value)
++{
++    return value == 0;
++}

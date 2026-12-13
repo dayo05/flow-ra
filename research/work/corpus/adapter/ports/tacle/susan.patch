@@ -1,0 +1,122 @@
+--- a/susan.c
++++ b/susan.c
+@@ -269,6 +269,9 @@
+ 
+ \**********************************************************************/
+ 
++/* The freestanding target supplies these C99 functions in its math runtime. */
++extern float expf(float);
++extern float sqrtf(float);
+ #include "wcclibm.h"
+ #include "wccfile.h"
+ #include "wccmalloc.h"
+@@ -282,7 +285,17 @@
+ #endif
+ 
+ #define SEVEN_SUPP           /* size for non-max corner suppression; SEVEN_SUPP or FIVE_SUPP */
+-#define MAX_CORNERS   15000  /* max corners per frame */
++/* Bounded storage for the fixed 76 x 95 input; reserve a sentinel. */
++#include "ra_output.h"
++enum { ImageBytes = 76 * 95, ImageModes = 3 };
++static unsigned char ra_images[ImageModes][ImageBytes];
++static unsigned ra_count;
++static int ra_failed;
++ra_output_word ra_benchmark_output(void)
++{
++    return ra_output_bytes(RA_OUTPUT_SEED, ra_images, sizeof(ra_images));
++}
++#define MAX_CORNERS   512  /* max corners per frame */
+ 
+ #define  FTOI(a) ( (a) < 0 ? ((int)(a-0.5)) : ((int)(a+0.5)) )
+ #define  abs(a)  ( (a) < 0 ? -a : a )
+@@ -360,12 +373,11 @@
+ 
+ void put_image( uchar *in, int x_size, int y_size )
+ {
+-  int i;
+-  
+-  _Pragma( "loopbound min 7220 max 7220" )
+-  for ( i = 0; i < x_size*y_size; i++ ) {
+-    ;
+-  }
++  if (x_size * y_size != ImageBytes || ra_count >= ImageModes) {
++    ra_failed = 1;
++    return;
++  }
++  wccmemcpy(ra_images[ra_count++], in, ImageBytes);
+ }
+ 
+ 
+@@ -1585,8 +1597,10 @@
+           corner_list[n].dy=cgy[i*x_size+j];
+           corner_list[n].I=in[i*x_size+j];
+           n++;
+-          if(n==MAX_CORNERS){
+-            exit_error( "Too many corners." );
++          if(n==MAX_CORNERS-1){
++            corner_list[n].info=7;
++            ra_failed=1;
++            return;
+           }
+         }
+       }
+@@ -1802,8 +1816,10 @@
+           corner_list[n].dx=x/15;
+           corner_list[n].dy=y/15;
+           n++;
+-          if(n==MAX_CORNERS){
+-            exit_error( "Too many corners." );
++          if(n==MAX_CORNERS-1){
++            corner_list[n].info=7;
++            ra_failed=1;
++            return;
+           }
+         }
+       }
+@@ -1910,6 +1926,8 @@
+ int main( void ) 
+ {
+   struct wccFILE file;
++  ra_count = 0;
++  ra_failed = 0;
+   file.data = input;
+   file.size = 7292;
+   file.cur_pos = 0;
+@@ -1921,5 +1939,5 @@
+   call_susan( &file, 2 );
+   wccfreeall();
+   
+-  return 0;
+-}
++  return ra_failed || ra_count != ImageModes;
++}
+--- a/wccfile.c
++++ b/wccfile.c
+@@ -1,5 +1,4 @@
+-#define size_t unsigned long
+-#define EOF -1
++#include "wccfile.h"
+ 
+ size_t wccfread(void* ptr, size_t size, size_t count, struct wccFILE* stream)
+ {
+--- a/wccfile.h
++++ b/wccfile.h
+@@ -3,7 +3,7 @@
+ 
+ enum _Origin_ { WCCSEEK_SET, WCCSEEK_CUR, WCCSEEK_END };
+ typedef enum _Origin_ Origin;
+-typedef unsigned int size_t;
++#include <stddef.h>
+ 
+ #define EOF -1
+ 
+--- a/wcclibm.h
++++ b/wcclibm.h
+@@ -1,7 +1,6 @@
+ #ifndef _WCCLIBM
+ #define _WCCLIBM
+ 
+-#define size_t       unsigned long
+ #define int32_t      int
+ #define uint32_t     unsigned int
+ #define u_int16_t    unsigned short

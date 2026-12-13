@@ -1,0 +1,16 @@
+--- a/whetstone.c
++++ b/whetstone.c
+@@ -416,3 +416,13 @@
+ }
+ #endif
+ 
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    h = ra_output_bytes(h, &E1, sizeof(E1));
++    h = ra_output_bytes(h, &J, sizeof(J));
++    h = ra_output_bytes(h, &K, sizeof(K));
++    h = ra_output_bytes(h, &L, sizeof(L));
++    return h;
++}

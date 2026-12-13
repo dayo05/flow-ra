@@ -1,0 +1,28 @@
+--- a/fir.c
++++ b/fir.c
+@@ -269,13 +269,21 @@
+ }
+ 
+ 
++static long ra_output[700];
++
+ int
+ benchmark (void)
+ {
+-  long  output[OUTSIZE];
+-
+-  fir_filter_int(in_data,output,700,fir_int,35,285);
++
++
++  fir_filter_int(in_data,ra_output,700,fir_int,35,285);
+   return 0;
+ }
+ 
+-
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    h = ra_output_bytes(h, &ra_output, sizeof(ra_output));
++    return h;
++}

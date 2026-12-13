@@ -1,0 +1,170 @@
+{
+  "arch": "c6",
+  "unit": "cycles/window",
+  "source": "/Users/dayo/RA/results/20261213-055121-c6-09ced6fa08",
+  "status": "complete",
+  "error": null,
+  "rows": [
+    {
+      "case": "aha-mont64",
+      "greedy": 6471986,
+      "flow": 6422161,
+      "delta_pct": -0.769856424287696
+    },
+    {
+      "case": "crc32",
+      "greedy": 5225845,
+      "flow": 5225843,
+      "delta_pct": -3.8271322633232074e-05
+    },
+    {
+      "case": "depthconv",
+      "greedy": 2966621,
+      "flow": 2930563,
+      "delta_pct": -1.2154569120895409
+    },
+    {
+      "case": "edn",
+      "greedy": 3746482,
+      "flow": 3671310,
+      "delta_pct": -2.0064690021198595
+    },
+    {
+      "case": "huffbench",
+      "greedy": 3515882,
+      "flow": 3482684,
+      "delta_pct": -0.9442296413815887
+    },
+    {
+      "case": "matmult-int",
+      "greedy": 2231524,
+      "flow": 2225596,
+      "delta_pct": -0.2656480503906766
+    },
+    {
+      "case": "md5sum",
+      "greedy": 3687260,
+      "flow": 3736959,
+      "delta_pct": 1.3478572164696834
+    },
+    {
+      "case": "nettle-aes",
+      "greedy": 3575423,
+      "flow": 3624466,
+      "delta_pct": 1.3716698695511065
+    },
+    {
+      "case": "nettle-sha256",
+      "greedy": 5114831,
+      "flow": 5303662,
+      "delta_pct": 3.6918326333753804
+    },
+    {
+      "case": "nsichneu",
+      "greedy": 3315349,
+      "flow": 3312885,
+      "delta_pct": -0.0743209840050052
+    },
+    {
+      "case": "picojpeg",
+      "greedy": 3628488,
+      "flow": 3458893,
+      "delta_pct": -4.673985417617477
+    },
+    {
+      "case": "qrduino",
+      "greedy": 3466120,
+      "flow": 3432650,
+      "delta_pct": -0.9656330421335624
+    },
+    {
+      "case": "sglib-combined",
+      "greedy": 3894257,
+      "flow": 3902037,
+      "delta_pct": 0.1997813703615403
+    },
+    {
+      "case": "slre",
+      "greedy": 3585949,
+      "flow": 3598594,
+      "delta_pct": 0.35262632011776596
+    },
+    {
+      "case": "statemate",
+      "greedy": 3456593,
+      "flow": 3553162,
+      "delta_pct": 2.7937625285939127
+    },
+    {
+      "case": "tarfind",
+      "greedy": 3086853,
+      "flow": 3018253,
+      "delta_pct": -2.222328047367339
+    },
+    {
+      "case": "ud",
+      "greedy": 2540117,
+      "flow": 2575813,
+      "delta_pct": 1.405289598864945
+    },
+    {
+      "case": "wikisort",
+      "greedy": 1628046,
+      "flow": 1573808,
+      "delta_pct": -3.3314783488918587
+    },
+    {
+      "case": "xgboost",
+      "greedy": 4212760,
+      "flow": 4409225,
+      "delta_pct": 4.663569726260208
+    }
+  ],
+  "excluded": {},
+  "count": 19,
+  "measured": 19,
+  "greedy_mean": 3650020.3157894737,
+  "flow_mean": 3655713.8947368423,
+  "mean_pct": -0.03384499357961549,
+  "geo_pct": -0.05878584846350167,
+  "best": [
+    {
+      "case": "picojpeg",
+      "greedy": 3628488,
+      "flow": 3458893,
+      "delta_pct": -4.673985417617477
+    },
+    {
+      "case": "wikisort",
+      "greedy": 1628046,
+      "flow": 1573808,
+      "delta_pct": -3.3314783488918587
+    },
+    {
+      "case": "tarfind",
+      "greedy": 3086853,
+      "flow": 3018253,
+      "delta_pct": -2.222328047367339
+    }
+  ],
+  "worst": [
+    {
+      "case": "xgboost",
+      "greedy": 4212760,
+      "flow": 4409225,
+      "delta_pct": 4.663569726260208
+    },
+    {
+      "case": "nettle-sha256",
+      "greedy": 5114831,
+      "flow": 5303662,
+      "delta_pct": 3.6918326333753804
+    },
+    {
+      "case": "statemate",
+      "greedy": 3456593,
+      "flow": 3553162,
+      "delta_pct": 2.7937625285939127
+    }
+  ]
+}

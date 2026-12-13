@@ -1,0 +1,31 @@
+{
+  "arch": "h533",
+  "unit": "cycles/window",
+  "source": "/Users/dayo/RA/results/20261213-051631-h533-7cbf755eaf",
+  "status": "complete",
+  "error": null,
+  "rows": [
+    {
+      "case": "ud",
+      "greedy": 196215,
+      "flow": 220421,
+      "delta_pct": 12.33646765028158
+    }
+  ],
+  "excluded": {},
+  "count": 1,
+  "measured": 1,
+  "greedy_mean": 196215,
+  "flow_mean": 220421,
+  "mean_pct": 12.33646765028158,
+  "geo_pct": 12.336467650281582,
+  "best": [],
+  "worst": [
+    {
+      "case": "ud",
+      "greedy": 196215,
+      "flow": 220421,
+      "delta_pct": 12.33646765028158
+    }
+  ]
+}

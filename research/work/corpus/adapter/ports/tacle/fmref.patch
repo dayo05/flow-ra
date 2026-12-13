@@ -1,0 +1,16 @@
+--- a/fmref.c
++++ b/fmref.c
+@@ -261,3 +261,13 @@
+   fbout->buff[fbout->rlen++] = sum;
+ }
+ 
++
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    h = ra_output_bytes(h, &fb4.buff, sizeof(fb4.buff));
++    h = ra_output_bytes(h, &fb4.rlen, sizeof(fb4.rlen));
++    h = ra_output_bytes(h, &fb4.rpos, sizeof(fb4.rpos));
++    return h;
++}

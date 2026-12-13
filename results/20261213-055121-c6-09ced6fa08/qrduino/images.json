@@ -1,0 +1,42 @@
+{
+  "greedy": {
+    "board": "c6",
+    "program": "qrduino",
+    "mode": "greedy",
+    "sha256": "0b6a536f82cb7024cf8c8ae471bd2dd6c755231e738562fd7944399c67895bdf",
+    "origin": 1082195968,
+    "entry": 1082195968,
+    "benchmark": 1082211878,
+    "callback": null,
+    "stop": 1082196028,
+    "report": 1082222192,
+    "report_size": 160,
+    "repeat": null,
+    "data_start": 1082213952,
+    "bss_end": 1082222192,
+    "image_size": 17980,
+    "code_bytes": 14824,
+    "spill_stores": 2,
+    "spill_reloads": 2
+  },
+  "flow": {
+    "board": "c6",
+    "program": "qrduino",
+    "mode": "flow",
+    "sha256": "ad0fe75f3a95e5293c05c91bfb7c79207d65935dfc204b3da2e1ed134844c31c",
+    "origin": 1082195968,
+    "entry": 1082195968,
+    "benchmark": 1082212088,
+    "callback": null,
+    "stop": 1082196028,
+    "report": 1082222400,
+    "report_size": 160,
+    "repeat": null,
+    "data_start": 1082214160,
+    "bss_end": 1082222400,
+    "image_size": 18192,
+    "code_bytes": 15034,
+    "spill_stores": 2,
+    "spill_reloads": 2
+  }
+}

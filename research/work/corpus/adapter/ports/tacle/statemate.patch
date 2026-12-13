@@ -1,0 +1,14 @@
+--- a/statemate.c
++++ b/statemate.c
+@@ -1266,3 +1266,11 @@
+ 
+   return 0;
+ }
++
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    h = ra_output_bytes(h, &statemate_bitlist, sizeof(statemate_bitlist));
++    return h;
++}

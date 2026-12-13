@@ -1,0 +1,32 @@
+{
+  "validation": 3,
+  "key": "037a69ebaac0ea5a0213f88d44a69036496417368f08ec565941347ee1565ed7",
+  "order": [
+    "greedy",
+    "flow",
+    "flow",
+    "greedy"
+  ],
+  "greedy": [
+    {
+      "file": "cycles-10.bin",
+      "sha256": "f2d15308c36c9e250d002da2c4c72b90c93b08cb30148f27b80cb28f506710d4"
+    },
+    {
+      "file": "cycles-13.bin",
+      "sha256": "f2d15308c36c9e250d002da2c4c72b90c93b08cb30148f27b80cb28f506710d4"
+    }
+  ],
+  "flow": [
+    {
+      "file": "cycles-11.bin",
+      "sha256": "1a70cc48073b34ed8c436849096c59468419f0f966ee355912155e578f96f3e0"
+    },
+    {
+      "file": "cycles-12.bin",
+      "sha256": "1a70cc48073b34ed8c436849096c59468419f0f966ee355912155e578f96f3e0"
+    }
+  ],
+  "repeat": 1,
+  "greedy_source": "20261213-040533-c6-68697b7d1c"
+}

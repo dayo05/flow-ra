@@ -1,0 +1,14 @@
+--- a/epic.c
++++ b/epic.c
+@@ -608,3 +608,11 @@
+ 
+   return 0;
+ }
++
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    h = ra_output_bytes(h, &epic_image, sizeof(epic_image[0]) * X_SIZE * Y_SIZE);
++    return h;
++}

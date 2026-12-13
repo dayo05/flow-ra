@@ -1,0 +1,42 @@
+{
+  "greedy": {
+    "board": "c6dy",
+    "program": "fmref",
+    "mode": "greedy",
+    "sha256": "ec32829d152d1a4946115f406a001d3c7ae775b381a02717fec028766833969b",
+    "origin": 1082195968,
+    "entry": 1082195968,
+    "benchmark": 1082205480,
+    "callback": null,
+    "stop": 1082196028,
+    "report": 1082219492,
+    "report_size": 160,
+    "repeat": null,
+    "data_start": 1082215616,
+    "bss_end": 1082219492,
+    "image_size": 19696,
+    "code_bytes": 8288,
+    "spill_stores": 0,
+    "spill_reloads": 0
+  },
+  "flow": {
+    "board": "c6dy",
+    "program": "fmref",
+    "mode": "flow",
+    "sha256": "12562439260282a10e38fe1e1cf4737dd6da20de793ed04b555e4658894bb8b6",
+    "origin": 1082195968,
+    "entry": 1082195968,
+    "benchmark": 1082205508,
+    "callback": null,
+    "stop": 1082196028,
+    "report": 1082219524,
+    "report_size": 160,
+    "repeat": null,
+    "data_start": 1082215648,
+    "bss_end": 1082219524,
+    "image_size": 19728,
+    "code_bytes": 8314,
+    "spill_stores": 0,
+    "spill_reloads": 0
+  }
+}

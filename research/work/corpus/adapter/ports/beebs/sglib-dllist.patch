@@ -1,0 +1,10 @@
+--- a/dllist.c
++++ b/dllist.c
+@@ -87,3 +87,7 @@
+   return cnt;
+ }
+ 
++int verify_benchmark(int value)
++{
++    return value == 0;
++}

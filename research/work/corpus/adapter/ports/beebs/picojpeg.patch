@@ -1,0 +1,71 @@
+--- a/picojpeg_test.c
++++ b/picojpeg_test.c
+@@ -80,24 +80,67 @@
+   return 0;
+ }
+ 
++static pjpeg_image_info_t pInfo;
++
+ int
+ benchmark (void)
+ {
+-  pjpeg_image_info_t pInfo;
++
+   unsigned char status;
+ 
+   jpeg_off = 0;
+ 
+   status = pjpeg_decode_init(&pInfo, pjpeg_need_bytes_callback, 0, 0);
+ 
++  if (status) return status;
+   for(;;)
+   {
+     status = pjpeg_decode_mcu();
+ 
+     if(status == PJPG_NO_MORE_BLOCKS)
+       break;
++    if (status) return status;
+   }
+   return 0;
+ }
+ 
+ 
++
++int verify_benchmark(int value)
++{
++  if (value != 0) return 0;
++  static const unsigned char r_ref[64] = {
++    33, 33, 33, 33, 33, 33, 33, 33,
++    32, 32, 32, 32, 32, 32, 32, 32,
++    29, 29, 29, 29, 29, 29, 29, 29,
++    25, 25, 25, 25, 25, 25, 25, 25,
++    21, 21, 21, 21, 21, 21, 21, 21,
++    17, 17, 17, 17, 17, 17, 17, 17,
++    14, 14, 14, 14, 14, 14, 14, 14,
++    13, 13, 13, 13, 13, 13, 13, 13
++  };
++  static const unsigned char g_ref[64] = {
++    53, 53, 53, 53, 53, 53, 53, 53,
++    52, 52, 52, 52, 52, 52, 52, 52,
++    49, 49, 49, 49, 49, 49, 49, 49,
++    45, 45, 45, 45, 45, 45, 45, 45,
++    41, 41, 41, 41, 41, 41, 41, 41,
++    37, 37, 37, 37, 37, 37, 37, 37,
++    34, 34, 34, 34, 34, 34, 34, 34,
++    33, 33, 33, 33, 33, 33, 33, 33
++  };
++  static const unsigned char b_ref[64] = {
++    67, 67, 67, 67, 67, 67, 67, 67,
++    66, 66, 66, 66, 66, 66, 66, 66,
++    63, 63, 63, 63, 63, 63, 63, 63,
++    59, 59, 59, 59, 59, 59, 59, 59,
++    55, 55, 55, 55, 55, 55, 55, 55,
++    51, 51, 51, 51, 51, 51, 51, 51,
++    48, 48, 48, 48, 48, 48, 48, 48,
++    47, 47, 47, 47, 47, 47, 47, 47
++  };
++
++  return (0 == memcmp (pInfo.m_pMCUBufR, r_ref, 64))
++    && (0 == memcmp (pInfo.m_pMCUBufG, g_ref, 64))
++    && (0 == memcmp (pInfo.m_pMCUBufB, b_ref, 64));
++}

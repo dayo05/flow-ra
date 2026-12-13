@@ -1,0 +1,15 @@
+--- a/compress.c
++++ b/compress.c
+@@ -520,3 +520,12 @@
+       offset = 0;
+    }
+ }
++
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    h = ra_output_bytes(h, &comp_text_buffer, sizeof(comp_text_buffer));
++    h = ra_output_bytes(h, &bytes_out, sizeof(bytes_out));
++    return h;
++}

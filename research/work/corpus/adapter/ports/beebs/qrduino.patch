@@ -1,0 +1,30 @@
+--- a/qrframe.c
++++ b/qrframe.c
+@@ -284,5 +284,8 @@
+ void freeecc()
+ {
+     free(qrframe);
++    /* Preserve the verified bytes before returning this allocation. */
++    extern unsigned char qr_result[22];
++    memcpy(qr_result, strinbuf, sizeof(qr_result));
+     free(strinbuf);
+ }
+--- a/qrtest.c
++++ b/qrtest.c
+@@ -29,6 +29,7 @@
+    benchmarks. */
+ #define SCALE_FACTOR    (REPEAT_FACTOR >> 8)
+ 
++unsigned char qr_result[22];
+ static const char *encode;
+ static int size;
+ 
+@@ -63,7 +64,7 @@
+     {254,101,63,128,130,110,160,128,186,65,46,
+      128,186,38,46,128,186,9,174,128,130,20};
+   for (i=0; i<22; i++)
+-    if (strinbuf[i] != expected[i])
++    if (qr_result[i] != expected[i])
+       return 0;
+   return 1;
+ }

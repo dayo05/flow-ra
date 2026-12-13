@@ -1,0 +1,2035 @@
+{
+ "aha-mont64": {
+  "program": "aha-mont64",
+  "cycles": {
+   "greedy": 6472144,
+   "flow": 6482581
+  },
+  "code": {
+   "greedy": 3004,
+   "flow": 3070
+  },
+  "delta_cycles": 0.1612603180646166,
+  "delta_code": 2.1970705725699067,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581,
+     6482581
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144,
+     6472144
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "crc32": {
+  "program": "crc32",
+  "cycles": {
+   "greedy": 5225844,
+   "flow": 5051763
+  },
+  "code": {
+   "greedy": 242,
+   "flow": 240
+  },
+  "delta_cycles": -3.3311556946590826,
+  "delta_code": -0.8264462809917356,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763,
+     5051763
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844,
+     5225844
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "depthconv": {
+  "program": "depthconv",
+  "cycles": {
+   "greedy": 2835501,
+   "flow": 2838779
+  },
+  "code": {
+   "greedy": 754,
+   "flow": 752
+  },
+  "delta_cycles": 0.11560567250725709,
+  "delta_code": -0.2652519893899204,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     2835501,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     2838779,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     2838779,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780,
+     2838780
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     2835501,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502,
+     2835502
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "edn": {
+  "program": "edn",
+  "cycles": {
+   "greedy": 3647864,
+   "flow": 3390403
+  },
+  "code": {
+   "greedy": 2518,
+   "flow": 2400
+  },
+  "delta_cycles": -7.057856323591011,
+  "delta_code": -4.686258935663225,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     3647901,
+     3648149,
+     3648103,
+     3647993,
+     3647864,
+     3648186,
+     3648142,
+     3648145,
+     3648146,
+     3648106,
+     3648031,
+     3648028
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     3390403,
+     3390651,
+     3390644,
+     3390495,
+     3390405,
+     3390687,
+     3390683,
+     3390646,
+     3390648,
+     3390607,
+     3390574,
+     3390570
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     3390403,
+     3390651,
+     3390644,
+     3390495,
+     3390405,
+     3390687,
+     3390683,
+     3390646,
+     3390648,
+     3390607,
+     3390574,
+     3390570
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     3647901,
+     3648149,
+     3648103,
+     3647993,
+     3647864,
+     3648186,
+     3648142,
+     3648145,
+     3648146,
+     3648106,
+     3648031,
+     3648028
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "huffbench": {
+  "program": "huffbench",
+  "cycles": {
+   "greedy": 3167216,
+   "flow": 3205012
+  },
+  "code": {
+   "greedy": 1766,
+   "flow": 1762
+  },
+  "delta_cycles": 1.1933508797631738,
+  "delta_code": -0.22650056625141565,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012,
+     3205012
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216,
+     3167216
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "matmult-int": {
+  "program": "matmult-int",
+  "cycles": {
+   "greedy": 2110623,
+   "flow": 2104696
+  },
+  "code": {
+   "greedy": 2392,
+   "flow": 2394
+  },
+  "delta_cycles": -0.28081755955469073,
+  "delta_code": 0.08361204013377926,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     2110625,
+     2110625,
+     2110623,
+     2110623,
+     2110623,
+     2110625,
+     2110624,
+     2110625,
+     2110624,
+     2110624,
+     2110623,
+     2110624
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     2104696,
+     2104699,
+     2104696,
+     2104697,
+     2104696,
+     2104697,
+     2104696,
+     2104697,
+     2104696,
+     2104699,
+     2104700,
+     2104696
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     2104696,
+     2104699,
+     2104696,
+     2104697,
+     2104696,
+     2104697,
+     2104696,
+     2104697,
+     2104696,
+     2104699,
+     2104700,
+     2104696
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     2110625,
+     2110625,
+     2110623,
+     2110623,
+     2110623,
+     2110625,
+     2110624,
+     2110625,
+     2110624,
+     2110624,
+     2110623,
+     2110624
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "md5sum": {
+  "program": "md5sum",
+  "cycles": {
+   "greedy": 3653058,
+   "flow": 3703225
+  },
+  "code": {
+   "greedy": 1098,
+   "flow": 1110
+  },
+  "delta_cycles": 1.3732878043545984,
+  "delta_code": 1.092896174863388,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     3653058,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     3703225,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     3703225,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227,
+     3703227
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     3653058,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093,
+     3653093
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "nettle-aes": {
+  "program": "nettle-aes",
+  "cycles": {
+   "greedy": 3497751,
+   "flow": 3528544
+  },
+  "code": {
+   "greedy": 4448,
+   "flow": 4432
+  },
+  "delta_cycles": 0.880365697844129,
+  "delta_code": -0.3597122302158274,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     3497773,
+     3497772,
+     3497751,
+     3497751,
+     3497751,
+     3497751,
+     3497751,
+     3497751,
+     3497751,
+     3497751,
+     3497751,
+     3497751
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     3528562,
+     3528564,
+     3528544,
+     3528544,
+     3528544,
+     3528544,
+     3528544,
+     3528544,
+     3528544,
+     3528544,
+     3528544,
+     3528544
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     3528562,
+     3528564,
+     3528544,
+     3528544,
+     3528544,
+     3528544,
+     3528544,
+     3528544,
+     3528544,
+     3528544,
+     3528544,
+     3528544
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     3497773,
+     3497772,
+     3497751,
+     3497751,
+     3497751,
+     3497751,
+     3497751,
+     3497751,
+     3497751,
+     3497751,
+     3497751,
+     3497751
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "nettle-sha256": {
+  "program": "nettle-sha256",
+  "cycles": {
+   "greedy": 5102467,
+   "flow": 7977658
+  },
+  "code": {
+   "greedy": 6866,
+   "flow": 7760
+  },
+  "delta_cycles": 56.34903665227037,
+  "delta_code": 13.020681619574717,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     5102469,
+     5102469,
+     5102467,
+     5102467,
+     5102467,
+     5102467,
+     5102467,
+     5102467,
+     5102469,
+     5102470,
+     5102467,
+     5102467
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     7977660,
+     7977660,
+     7977658,
+     7977658,
+     7977658,
+     7977658,
+     7977658,
+     7977658,
+     7977660,
+     7977661,
+     7977658,
+     7977658
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     7977660,
+     7977660,
+     7977658,
+     7977658,
+     7977658,
+     7977658,
+     7977658,
+     7977658,
+     7977660,
+     7977661,
+     7977658,
+     7977658
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     5102469,
+     5102469,
+     5102467,
+     5102467,
+     5102467,
+     5102467,
+     5102467,
+     5102467,
+     5102469,
+     5102470,
+     5102467,
+     5102467
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "nsichneu": {
+  "program": "nsichneu",
+  "cycles": {
+   "greedy": 3181061,
+   "flow": 3181061
+  },
+  "code": {
+   "greedy": 14620,
+   "flow": 14620
+  },
+  "delta_cycles": 0.0,
+  "delta_code": 0.0,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061,
+     3181061
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "picojpeg": {
+  "program": "picojpeg",
+  "cycles": {
+   "greedy": 3507484,
+   "flow": 3431829
+  },
+  "code": {
+   "greedy": 20906,
+   "flow": 20632
+  },
+  "delta_cycles": -2.1569592334562326,
+  "delta_code": -1.3106285276953984,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829,
+     3431829
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484,
+     3507484
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "qrduino": {
+  "program": "qrduino",
+  "cycles": {
+   "greedy": 3403776,
+   "flow": 3378601
+  },
+  "code": {
+   "greedy": 14824,
+   "flow": 14868
+  },
+  "delta_cycles": -0.7396197634626955,
+  "delta_code": 0.2968159740960604,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601,
+     3378601
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776,
+     3403776
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "sglib-combined": {
+  "program": "sglib-combined",
+  "cycles": {
+   "greedy": 3812232,
+   "flow": 3832257
+  },
+  "code": {
+   "greedy": 8102,
+   "flow": 7996
+  },
+  "delta_cycles": 0.5252828264386847,
+  "delta_code": -1.3083189335966428,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257,
+     3832257
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232,
+     3812232
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "slre": {
+  "program": "slre",
+  "cycles": {
+   "greedy": 3509505,
+   "flow": 3640701
+  },
+  "code": {
+   "greedy": 3514,
+   "flow": 3460
+  },
+  "delta_cycles": 3.738304974633175,
+  "delta_code": -1.5367103016505406,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701,
+     3640701
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505,
+     3509505
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "statemate": {
+  "program": "statemate",
+  "cycles": {
+   "greedy": 3037013,
+   "flow": 3040343
+  },
+  "code": {
+   "greedy": 4182,
+   "flow": 4144
+  },
+  "delta_cycles": 0.10964720928096126,
+  "delta_code": -0.9086561453849833,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343,
+     3040343
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013,
+     3037013
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "tarfind": {
+  "program": "tarfind",
+  "cycles": {
+   "greedy": 2973472,
+   "flow": 2973518
+  },
+  "code": {
+   "greedy": 680,
+   "flow": 680
+  },
+  "delta_cycles": 0.0015470130540997191,
+  "delta_code": 0.0,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518,
+     2973518
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472,
+     2973472
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "ud": {
+  "program": "ud",
+  "cycles": {
+   "greedy": 2506202,
+   "flow": 2545467
+  },
+  "code": {
+   "greedy": 1754,
+   "flow": 1720
+  },
+  "delta_cycles": 1.5667132976511868,
+  "delta_code": -1.9384264538198404,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     2506204,
+     2506202,
+     2506202,
+     2506204,
+     2506202,
+     2506203,
+     2506202,
+     2506203,
+     2506206,
+     2506203,
+     2506205,
+     2506202
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     2545467,
+     2545468,
+     2545470,
+     2545467,
+     2545467,
+     2545467,
+     2545468,
+     2545467,
+     2545467,
+     2545467,
+     2545467,
+     2545470
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     2545467,
+     2545468,
+     2545470,
+     2545467,
+     2545467,
+     2545467,
+     2545468,
+     2545467,
+     2545467,
+     2545467,
+     2545467,
+     2545470
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     2506204,
+     2506202,
+     2506202,
+     2506204,
+     2506202,
+     2506203,
+     2506202,
+     2506203,
+     2506206,
+     2506203,
+     2506205,
+     2506202
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "wikisort": {
+  "program": "wikisort",
+  "cycles": {
+   "greedy": 1645799,
+   "flow": 1655362
+  },
+  "code": {
+   "greedy": 7908,
+   "flow": 7672
+  },
+  "delta_cycles": 0.5810551592266128,
+  "delta_code": -2.9843196762771877,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362,
+     1655362
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799,
+     1645799
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ },
+ "xgboost": {
+  "program": "xgboost",
+  "cycles": {
+   "greedy": 4285149,
+   "flow": 4285149
+  },
+  "code": {
+   "greedy": 636,
+   "flow": 636
+  },
+  "delta_cycles": 0.0,
+  "delta_code": 0.0,
+  "samples": [
+   {
+    "mode": "greedy",
+    "run": 0,
+    "repeat": 1,
+    "cycles": [
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 1,
+    "repeat": 1,
+    "cycles": [
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "flow",
+    "run": 2,
+    "repeat": 1,
+    "cycles": [
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   },
+   {
+    "mode": "greedy",
+    "run": 3,
+    "repeat": 1,
+    "cycles": [
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149,
+     4285149
+    ],
+    "deterministic": false,
+    "verify_failures": 0,
+    "returns": [],
+    "digests": []
+   }
+  ]
+ }
+}

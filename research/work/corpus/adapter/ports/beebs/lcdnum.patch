@@ -1,0 +1,14 @@
+--- a/lcdnum.c
++++ b/lcdnum.c
+@@ -96,4 +96,10 @@
+   return 0;
+ }
+ 
+-
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    h = ra_output_bytes(h, &OUT, sizeof(OUT));
++    return h;
++}

@@ -1,0 +1,26 @@
+--- a/ns.c
++++ b/ns.c
+@@ -1076,13 +1076,16 @@
+ 
+   printf("result=%d\n",foo(400));
+ 
++#endif
++
++  return foo(400);
++}
++
++int verify_benchmark(int value)
++{
++    #ifdef FIND_TARGET
++    return value == 400 + answer[4][4][4][4];
+ #else
+-
+-  foo(400);
+-
++    return value == -1;
+ #endif
+-
+-  return 0;
+ }
+-
+-

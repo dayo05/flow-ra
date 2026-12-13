@@ -1,0 +1,31 @@
+--- a/huffbench.c
++++ b/huffbench.c
+@@ -89,7 +89,8 @@
+ }
+ 
+ 
+-static const int TEST_SIZE =  500;
++enum { TEST_SIZE = 500 };
++static unsigned char original[TEST_SIZE], decoded[TEST_SIZE];
+ 
+ typedef unsigned long bits32;
+ typedef unsigned char byte;
+@@ -445,7 +446,9 @@
+     byte * test_data = generate_test_data(TEST_SIZE);
+ 
+     // what we're timing
++    memcpy(original, test_data, TEST_SIZE);
+     compdecomp(test_data,TEST_SIZE);
++    memcpy(decoded, test_data, TEST_SIZE);
+ 
+     // release resources
+     free(test_data);
+@@ -454,3 +457,8 @@
+     return 0;
+ }
+ 
++
++int verify_benchmark(int value)
++{
++    return value == 0 && memcmp(original, decoded, TEST_SIZE) == 0;
++}

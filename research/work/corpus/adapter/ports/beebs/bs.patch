@@ -1,0 +1,15 @@
+--- a/bs.c
++++ b/bs.c
+@@ -110,7 +110,10 @@
+ 
+ int benchmark()
+ {
+-  binary_search(8);
+-  return 0;
++  return binary_search(8);
+ }
+ 
++int verify_benchmark(int value)
++{
++    return value == 900;
++}

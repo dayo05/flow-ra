@@ -1,0 +1,39 @@
+#!/opt/homebrew/bin/python3 -I
+"""Launch the fixed RA helper with output-only project writes on macOS."""
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] not in ("build", "eval", "driver-build", "llvm-build"):
+        sys.exit("expected build, eval, driver-build or llvm-build")
+    if not Path.cwd().is_relative_to(ROOT / "driver"):
+        sys.exit(f"start the RA helper from {ROOT / 'driver'}")
+    project_id = hashlib.sha256(os.fsencode(ROOT)).hexdigest()[:16]
+    # Use an OS-provided temp location. Caller-controlled paths and environment
+    # variables must not select an executable, a sandbox policy or a writable root.
+    temp_root = subprocess.check_output(["/usr/bin/getconf", "DARWIN_USER_TEMP_DIR"], text=True).strip()
+    with tempfile.TemporaryDirectory(prefix="ra-agent-", dir=temp_root) as tmp:
+        scratch = Path(tmp).resolve()
+        env = dict(PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/ST/STM32CubeCLT_1.21.0/Ninja/bin",
+                   LC_ALL="C", TMPDIR=str(scratch))
+        command = ["/usr/bin/sandbox-exec", "-D", f"BUILD={ROOT}/build", "-D", f"RESULTS={ROOT}/results",
+                   "-D", f"SCRATCH={scratch}", "-D", f"BUILD_LOCK=/private/tmp/llvm-ra-build-{project_id}.lock",
+                   "-D", f"EVALUATE={int(sys.argv[1] == 'eval')}", "-f", ROOT / "tools/ra-agent.sb",
+                   ROOT / "ra", *sys.argv[1:]]
+        status = subprocess.run(command, cwd=ROOT, env=env).returncode
+        if status == os.EX_OSERR:
+            print(f"ra-agent: if sandbox_apply was denied, set exec_command.workdir to {ROOT / 'driver'} "
+                  f"and run {ROOT / 'tools/ra-agent'} with its arguments as a single command. "
+                  "Limit output with max_output_tokens. Omit pipes and shell redirections.", file=sys.stderr)
+        return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

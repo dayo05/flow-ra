@@ -1,0 +1,14 @@
+--- a/ef_log.c
++++ b/ef_log.c
+@@ -135,4 +135,10 @@
+   return 0;
+ }
+ 
+-
++#include "ra_output.h"
++ra_output_word ra_benchmark_output(void)
++{
++    ra_output_word h = RA_OUTPUT_SEED;
++    h = ra_output_bytes(h, &result, sizeof(result));
++    return h;
++}
