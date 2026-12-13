@@ -1,6 +1,6 @@
 # FlowRA on STM32H533 and ESP32-C6
 
-The local release tag is `h533-c6-20261213`. The frozen driver is `2d71bee68e11435125cceb3138ecdd6dded9738de87aa42645f5920159c0713a`. Start with the [flag guide](driver/FLAGS.md) for the compiler and allocator options, the [complete benchmark tables](driver/BENCHMARKS.md) for individual cycle counts, or the [actual presets](driver/presets.json) for the ordered arguments.
+The local release tag is `h533-c6-20261213.1`. The frozen driver is `2d71bee68e11435125cceb3138ecdd6dded9738de87aa42645f5920159c0713a`. Start with the [flag guide](driver/FLAGS.md) for the compiler and allocator options, the [complete benchmark tables](driver/BENCHMARKS.md) for individual cycle counts, or the [actual presets](driver/presets.json) for the ordered arguments.
 
 | Board | Tasks | Win / Draw / Loss | Geometric mean vs Greedy | Worst | Above +3% |
 |---|---:|---:|---:|---:|---:|
@@ -8,6 +8,29 @@ The local release tag is `h533-c6-20261213`. The frozen driver is `2d71bee68e114
 | C6 | 149 | 47 / 83 / 19 | −1.506% | +2.966% | 0 |
 
 A draw includes both endpoints of ±1%. The cap is an observation for these workloads. It is checked per task against Greedy using unrounded counts. BEEBS `ud` used fewer cycles on both boards. The only exclusion was H533 TACLeBench `mpeg2`, which exceeded SRAM by 11,080 bytes during the Greedy link at normal `-O3`. C6 ran the full TACLeBench suite.
+
+## Standalone H533 and C6 compilation
+
+[compile.py](compile.py) compiles one C file without a board. The checkout contains the [sample kernels](kernels/kernels.c), [preset lists](driver/presets.json), LLVM 24 SDK and the exact [Flow plugin](reproduction/flow.dylib) used for the board experiments. Run the following commands from the root of this release on Apple silicon macOS with Homebrew zstd and Python 3.11 or newer.
+
+```text
+python3 compile.py h533
+python3 compile.py c6
+python3 compile.py cortex-m33 kernels/kernels.c --outdir build/m33
+python3 compile.py esp32c6 kernels/kernels.c --outdir build/esp32c6
+```
+
+Substitute any freestanding C source for `kernels/kernels.c`. Use repeated `-I` and `-D` options for extra include directories and definitions. The default output directory is `build/h533` or `build/c6`. Each invocation emits one optimized `.ll` file and two objects, `<stem>-greedy.o` and `<stem>-flow.o`. Both objects use the same IR. Only Flow loads the plugin and receives the board's preset options. This standalone path omits the suite adapters, runtime link, device access and timing. It uses `-fomit-frame-pointer` like the BEEBS and TACLeBench frontends.
+
+Use `--dry-run` to inspect the compiler arguments without running LLVM. `--flow-root` selects another checkout of this layout. Supply `--llvm` and `--plugin` together to use a different matched macOS toolchain and plugin pair. The interface tests exercise both presets, aliases, file handling, failure paths and compiler invocations with simulated subprocesses.
+
+```text
+python3 compile.py h533 --dry-run
+python3 compile.py c6 --dry-run
+python3 -IB reproduction/test_compile.py -v
+```
+
+For benchmark builds and measurements use [tools/ra-agent](tools/ra-agent) with its [sandbox profile](tools/ra-agent.sb) and the commands below. The helper compiles the driver from source and validates the benchmark protocol. The standalone script uses the bundled plugin by default, so editing the C++ source requires a new matching plugin to change its behavior.
 
 ## Verify a checkout without boards
 
